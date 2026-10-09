@@ -66,7 +66,7 @@ mixin {
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 tasks.named('test') { useJUnitPlatform() }
 // Keep server tests within the memory available on ordinary cloud runners.
-tasks.named('runGameTestServer') { jvmArgs '-Xms512M', '-Xmx3G' }
+tasks.matching { it.name == 'runGameTestServer' }.configureEach { jvmArgs '-Xms512M', '-Xmx3G' }
 tasks.named('processResources') {
     filteringCharset = 'UTF-8'
     inputs.property 'mod_version', project.version
