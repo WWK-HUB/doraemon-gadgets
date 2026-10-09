@@ -2,7 +2,9 @@ name: Build and test Minecraft mod
 
 on:
   push:
+    branches: ['**']
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
 
 permissions:
@@ -22,21 +24,71 @@ jobs:
           java-version: '17'
           cache: gradle
       - name: Build, unit tests and server GameTests
-        run: bash scripts/build-cloud.sh
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/ci
+          bash scripts/build-cloud.sh 2>&1 | tee build/ci/build.log
+      - name: Test Curios equipment and third-party helmets
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash scripts/build-cloud.sh runGameTestServer -PcompatTestMods=curios,toughasnails -x downloadAssets 2>&1 | tee build/ci/equipment-compat.log
+      - name: Select installable mod JAR
+        id: mod_jar
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os
+          import re
+          import zipfile
+          from pathlib import Path
+
+          properties = dict(
+              line.strip().split('=', 1)
+              for line in Path('gradle.properties').read_text().splitlines()
+              if '=' in line and not line.lstrip().startswith('#')
+          )
+          mod_id = properties['mod_id']
+          version = properties['mod_version']
+          for value in (mod_id, version):
+              if not re.fullmatch(r'[A-Za-z0-9_.+-]+', value):
+                  raise SystemExit('Invalid mod ID or version in gradle.properties')
+
+          # Only the reobfuscated, bundled jarJar output is installable.
+          # Exact selection excludes slim, sources, dev and other classified JARs.
+          jar = Path('build/libs') / f'{mod_id}-{version}.jar'
+          with zipfile.ZipFile(jar) as archive:
+              if archive.testzip() is not None:
+                  raise SystemExit('Corrupt mod JAR')
+              for required in ('META-INF/mods.toml', 'META-INF/jarjar/metadata.json',
+                               'doraemon_gadgets.refmap.json'):
+                  if required not in archive.namelist():
+                      raise SystemExit(f'Mod JAR is missing {required}')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              output.write(f'path={jar.as_posix()}\n')
+          print(f'Installable mod JAR: {jar}')
+          PY
       - name: Save playable mod JAR
+        if: success()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: doraemon-gadgets-jar
-          path: |
-            build/libs/*.jar
-            !build/libs/*-slim.jar
+          path: ${{ steps.mod_jar.outputs.path }}
           if-no-files-found: error
           retention-days: 14
-      - name: Save unit test results
+      - name: Save build logs and test results
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: unit-test-results
-          path: build/test-results/test/*.xml
+          name: build-logs-and-test-results
+          path: |
+            build/ci/*.log
+            build/test-results/test/*.xml
+            build/reports/tests/test/**
+            build/gametest/**/logs/*.log
+            build/gametest/**/crash-reports/*.txt
+            build/gametest-reload/**/logs/*.log
+            build/gametest-reload/**/crash-reports/*.txt
           if-no-files-found: ignore
           retention-days: 14
