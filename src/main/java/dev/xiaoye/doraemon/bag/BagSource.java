@@ -2,6 +2,7 @@ package dev.xiaoye.doraemon.bag;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
+import dev.xiaoye.doraemon.equipment.GadgetEquipment;
 
 /**
  * One concrete place a bag lives. Direct bags are the live inventory stacks, so a
@@ -21,6 +22,13 @@ public interface BagSource {
 
     static BagSource installed(ItemStack chestplate) {
         return new Installed(chestplate);
+    }
+
+    static BagSource accessory(GadgetEquipment.Equipped equipped) {
+        return new BagSource() {
+            @Override public ItemStack bag() { return equipped.stack(); }
+            @Override public void commit(ItemStack bag) { equipped.commit().accept(bag); }
+        };
     }
 
     final class Direct implements BagSource {

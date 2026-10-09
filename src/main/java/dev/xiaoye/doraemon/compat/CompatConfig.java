@@ -11,7 +11,7 @@ public final class CompatConfig {
         builder.push("adapters");
         COLD_SWEAT = builder.comment("Cold Sweat temperature resistance while adapted. Restart required.").define("coldSweat", true);
         TOUGH_AS_NAILS = builder.comment("Tough As Nails environmental temperature modifier. Does not refill thirst.").define("toughAsNails", true);
-        CURIOS = builder.comment("Allow a take-copter in Curios head slots. Restart required.").define("curios", true);
+        CURIOS = builder.comment("Allow take-copters and Stone Hats in Curios head/hat slots, and bags in belt/back slots. Restart required.").define("curios", true);
         builder.pop();
         SPEC = builder.build();
     }

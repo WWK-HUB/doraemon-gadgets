@@ -2,6 +2,8 @@ package dev.xiaoye.doraemon.client;
 
 import dev.xiaoye.doraemon.DoraemonGadgets;
 import dev.xiaoye.doraemon.stonehat.StoneHatState;
+import dev.xiaoye.doraemon.equipment.HeadAttachments;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.event.entity.player.ItemTooltipEvent;
@@ -13,6 +15,15 @@ public final class StoneHatClient {
     @SubscribeEvent public static void tooltip(ItemTooltipEvent event) {
         if (StoneHatState.isInstalled(event.getItemStack()))
             event.getToolTip().add(Component.translatable("tooltip.doraemon_gadgets.stone_hat_installed"));
+        var stack = event.getItemStack();
+        if (HeadAttachments.isHeadEquipment(stack)) {
+            event.getToolTip().add(Component.translatable(HeadAttachments.canModify(stack)
+                    ? "tooltip.doraemon_gadgets.head_attachments"
+                    : "tooltip.doraemon_gadgets.head_attachments_unavailable"));
+        } else if (event.getEntity() != null && stack.canEquip(EquipmentSlot.HEAD, event.getEntity())
+                && HeadAttachments.Type.of(stack) == null) {
+            event.getToolTip().add(Component.translatable("tooltip.doraemon_gadgets.head_attachments_nonstandard"));
+        }
     }
     private StoneHatClient() {}
 }

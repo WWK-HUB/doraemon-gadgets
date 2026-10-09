@@ -16,7 +16,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 import java.util.function.Supplier;
 
 public final class GadgetNetwork {
-    private static final String VERSION = "18";
+    private static final String VERSION = "19";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             ResourceLocation.fromNamespaceAndPath(DoraemonGadgets.MOD_ID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
     public static void register() {

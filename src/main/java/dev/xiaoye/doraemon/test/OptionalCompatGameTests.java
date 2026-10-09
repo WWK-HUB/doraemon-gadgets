@@ -13,7 +13,12 @@ public final class OptionalCompatGameTests {
     @GameTest(template="empty") public static void coldSweatLifecycle(GameTestHelper h) { check(h,"cold_sweat","ColdSweatCompatTest"); }
     @GameTest(template="empty") public static void toughAsNailsLifecycle(GameTestHelper h) { check(h,"toughasnails","ToughAsNailsCompatTest"); }
     @GameTest(template="empty") public static void curiosHeadSlot(GameTestHelper h) { check(h,"curios","CuriosCompatTest"); }
+    @GameTest(template="empty", batch="equipment") public static void curiosBagSlots(GameTestHelper h) { check(h,"curios","CuriosCompatTest","verifyBags"); }
+    @GameTest(template="empty", batch="equipment") public static void curiosEquipmentLifecycle(GameTestHelper h) { check(h,"curios","CuriosCompatTest","verifyLifecycle"); }
     private static void check(GameTestHelper h,String mod,String name) {
+        check(h,mod,name,"verify");
+    }
+    private static void check(GameTestHelper h,String mod,String name,String method) {
         if (!ModList.get().isLoaded(mod)) {
             h.assertTrue("ABSENT".equals(CompatManager.statuses().get(mod).state()), "Missing dependency resolved an adapter");
             h.succeed(); return;
@@ -21,7 +26,7 @@ public final class OptionalCompatGameTests {
         String state=CompatManager.statuses().get(mod).state();
         if(state.equals("DISABLED") || state.equals("UNSUPPORTED_VERSION")) { h.succeed(); return; }
         h.assertTrue("ENABLED".equals(state), "Adapter not enabled: "+CompatManager.statuses().get(mod));
-        try { Class.forName("dev.xiaoye.doraemon.test.compat."+name).getMethod("verify",GameTestHelper.class).invoke(null,h); }
+        try { Class.forName("dev.xiaoye.doraemon.test.compat."+name).getMethod(method,GameTestHelper.class).invoke(null,h); }
         catch (ReflectiveOperationException failure) { throw new IllegalStateException("Optional API test failed",failure); }
         h.succeed();
     }

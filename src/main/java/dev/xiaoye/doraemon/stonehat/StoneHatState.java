@@ -1,10 +1,7 @@
 package dev.xiaoye.doraemon.stonehat;
 
-import dev.xiaoye.doraemon.registry.GadgetRegistry;
-import dev.xiaoye.doraemon.takecopter.TakeCopterData;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
-import net.minecraft.world.entity.EquipmentSlot;
+import dev.xiaoye.doraemon.equipment.GadgetEquipment;
+import dev.xiaoye.doraemon.equipment.HeadAttachments;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
@@ -19,14 +16,12 @@ public final class StoneHatState {
     private static final Map<UUID, Integer> REVEALED = new HashMap<>();
 
     public static boolean isInstalled(ItemStack helmet) {
-        return TakeCopterData.isHelmet(helmet) && helmet.hasTag()
-                && helmet.getTag().contains(KEY, Tag.TAG_COMPOUND)
-                && ItemStack.of(helmet.getTag().getCompound(KEY)).is(GadgetRegistry.STONE_HAT.get());
+        return HeadAttachments.has(helmet, HeadAttachments.Type.STONE_HAT);
     }
 
     public static boolean isActive(Player player) {
-        ItemStack head = player.getItemBySlot(EquipmentSlot.HEAD);
-        return head.is(GadgetRegistry.STONE_HAT.get()) || isInstalled(head);
+        return player.isAlive() && !player.isSpectator()
+                && GadgetEquipment.head(player, HeadAttachments.Type.STONE_HAT) != null;
     }
 
     public static boolean isIgnored(Player player) {
@@ -34,19 +29,11 @@ public final class StoneHatState {
     }
 
     public static boolean install(ItemStack helmet, ItemStack hat) {
-        if (!TakeCopterData.isHelmet(helmet) || !hat.is(GadgetRegistry.STONE_HAT.get())
-                || helmet.hasTag() && helmet.getTag().contains(KEY)) return false;
-        helmet.getOrCreateTag().put(KEY, hat.copyWithCount(1).save(new CompoundTag()));
-        hat.shrink(1);
-        return true;
+        return HeadAttachments.Type.of(hat) == HeadAttachments.Type.STONE_HAT && HeadAttachments.install(helmet, hat);
     }
 
     public static ItemStack uninstall(ItemStack helmet) {
-        if (!isInstalled(helmet)) return ItemStack.EMPTY;
-        ItemStack result = ItemStack.of(helmet.getTag().getCompound(KEY));
-        result.setCount(1);
-        helmet.removeTagKey(KEY);
-        return result;
+        return HeadAttachments.remove(helmet, HeadAttachments.Type.STONE_HAT);
     }
 
     public static void reveal(Player player) { REVEALED.put(player.getUUID(), REVEAL_TICKS); }
@@ -61,5 +48,6 @@ public final class StoneHatState {
         return false;
     }
     public static void clear(Player player) { REVEALED.remove(player.getUUID()); }
+    public static void clearAll() { REVEALED.clear(); }
     private StoneHatState() {}
 }
