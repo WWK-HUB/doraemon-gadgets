@@ -4,12 +4,12 @@ import dev.xiaoye.doraemon.DoraemonGadgets;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.MenuProvider;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -39,14 +39,14 @@ public final class BagService {
         open(player, BagData.ensureId(held));
     }
 
-    /** The inventory entry opens whatever is worn on the chest. */
+    /** The inventory entry opens the primary equipped bag, including accessories. */
     public static void openWorn(ServerPlayer player) {
-        ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
-        if (BagData.isBag(chest)) {
-            open(player, BagData.ensureId(chest));
-            return;
-        }
-        if (BagData.hasInstalledBag(chest)) open(player, BagData.installedId(chest));
+        BagSource source = BagLocator.worn(player);
+        if (source == null) return;
+        ItemStack bag = source.bag();
+        UUID id = BagData.ensureId(bag);
+        source.commit(bag);
+        open(player, id);
     }
 
     private static void open(ServerPlayer player, UUID bagId) {
@@ -74,6 +74,12 @@ public final class BagService {
     }
 
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent event) {
+        BagState.forget(event.getEntity().getUUID());
+    }
+    @SubscribeEvent public static void death(LivingDeathEvent event) {
+        if (event.getEntity() instanceof Player player) BagState.forget(player.getUUID());
+    }
+    @SubscribeEvent public static void respawn(PlayerEvent.PlayerRespawnEvent event) {
         BagState.forget(event.getEntity().getUUID());
     }
 

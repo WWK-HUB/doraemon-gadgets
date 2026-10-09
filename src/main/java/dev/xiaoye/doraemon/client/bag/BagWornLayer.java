@@ -1,15 +1,14 @@
 package dev.xiaoye.doraemon.client.bag;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import dev.xiaoye.doraemon.bag.BagData;
+import dev.xiaoye.doraemon.equipment.GadgetEquipment;
+import com.mojang.math.Axis;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.ItemStack;
 
 /**
  * Draws the pouch over the chest whenever the chest slot is a bag or a chestplate
@@ -25,16 +24,21 @@ public final class BagWornLayer<T extends LivingEntity, M extends HumanoidModel<
     public BagWornLayer(RenderLayerParent<T, M> parent) { super(parent); }
 
     public static boolean wearsBag(LivingEntity entity) {
-        ItemStack chest = entity.getItemBySlot(EquipmentSlot.CHEST);
-        return BagData.isBag(chest) || BagData.hasInstalledBag(chest);
+        return GadgetEquipment.bag(entity) != null;
     }
 
     @Override public void render(PoseStack pose, MultiBufferSource buffers, int light, T entity,
             float limbSwing, float limbAmount, float partialTick, float age, float headYaw, float headPitch) {
-        if (entity.isInvisible() || !wearsBag(entity)) return;
+        var equipped = GadgetEquipment.bag(entity);
+        if (entity.isInvisible() || equipped == null || !equipped.visible()) return;
         pose.pushPose();
         getParentModel().body.translateAndRotate(pose);
-        pose.translate(-MODEL_CENTER, CHEST_DEPTH, CHEST_FRONT);
+        if (equipped.slot().equals("back")) {
+            pose.mulPose(Axis.YP.rotationDegrees(180));
+            pose.translate(-MODEL_CENTER, CHEST_DEPTH, CHEST_FRONT);
+        } else {
+            pose.translate(-MODEL_CENTER, equipped.slot().equals("belt") ? 1.25F : CHEST_DEPTH, CHEST_FRONT);
+        }
         pose.scale(1, -1, -1);
         BagModels.render(pose, buffers, light, OverlayTexture.NO_OVERLAY);
         pose.popPose();

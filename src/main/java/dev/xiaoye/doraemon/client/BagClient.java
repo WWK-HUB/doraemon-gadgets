@@ -2,12 +2,12 @@ package dev.xiaoye.doraemon.client;
 
 import dev.xiaoye.doraemon.DoraemonGadgets;
 import dev.xiaoye.doraemon.bag.BagData;
+import dev.xiaoye.doraemon.bag.BagLocator;
 import dev.xiaoye.doraemon.network.BagNetwork;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
@@ -60,8 +60,7 @@ public final class BagClient {
     }
 
     private static boolean wornBag(Player player) {
-        ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
-        return BagData.isBag(chest) || BagData.hasInstalledBag(chest);
+        return BagLocator.isWorn(player);
     }
 
     private static boolean carriesBag(Player player) {

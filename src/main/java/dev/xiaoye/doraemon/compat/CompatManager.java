@@ -2,6 +2,9 @@ package dev.xiaoye.doraemon.compat;
 
 import com.mojang.logging.LogUtils;
 import dev.xiaoye.doraemon.adaptationlight.EnvironmentalAdaptation;
+import dev.xiaoye.doraemon.equipment.GadgetEquipment;
+import dev.xiaoye.doraemon.equipment.HeadAttachments;
+import java.util.List;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
@@ -30,7 +33,7 @@ public final class CompatManager {
         patchouli = load("patchouli", "[1.20.1-85-FORGE]", true, "PatchouliAdapter", Object.class, value -> {}) != null;
         note("pehkui", "PENDING", "3.8.2 and 3.7.12 fail Forge 47.4.10 development bootstrap in upstream ScreenHandlerMixin; no scale adapter enabled.");
         note("mekanism", "PENDING", "10.4 radiation API has no contextual entity shielding hook; dose data is preserved.");
-        note("accessories", "PENDING", "Candidate requires a separate tested Forge/dependency combination; use Curios head slots.");
+        note("accessories", "UNSUPPORTED", "Native Accessories API is not enabled; use verified Curios 5.14.1 on Forge 1.20.1. Only one equipment adapter is initialized.");
         note("trinkets", "PENDING", "No matching 1.20.1 Forge release verified.");
         for (String mod : new String[]{"gravitychanger", "gravity_api", "walljump"})
             note(mod, "CONFLICT", "Player movement/camera overlap; no physics adapter enabled.");
@@ -67,7 +70,14 @@ public final class CompatManager {
         LOGGER.error("Optional compatibility adapter {} failed; native gadget behavior remains available", id, failure);
     }
     public static Map<String, Status> statuses() { return Collections.unmodifiableMap(STATUS); }
-    public static boolean hasTakeCopter(LivingEntity entity) { return equipment != null && equipment.hasTakeCopter(entity); }
+    public static List<GadgetEquipment.Equipped> equipment(LivingEntity entity) {
+        return equipment == null ? List.of() : equipment.equipped(entity);
+    }
+    public static boolean hasTakeCopter(LivingEntity entity) {
+        return equipment(entity).stream().anyMatch(slot -> (slot.slot().equals("head") || slot.slot().equals("hat"))
+                && (slot.stack().is(HeadAttachments.Type.TAKE_COPTER.item())
+                || HeadAttachments.has(slot.stack(), HeadAttachments.Type.TAKE_COPTER)));
+    }
     public static boolean canOpenEncyclopedia() { return patchouli; }
     private CompatManager() {}
 }

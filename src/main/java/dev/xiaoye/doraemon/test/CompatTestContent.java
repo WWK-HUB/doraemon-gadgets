@@ -50,6 +50,25 @@ public final class CompatTestContent {
     public static final RegistryObject<Item> HEAD = ITEMS.register("head", () -> new Item(new Item.Properties().stacksTo(1)) {
         @Override public EquipmentSlot getEquipmentSlot(ItemStack stack) { return EquipmentSlot.HEAD; }
     });
+    public static final RegistryObject<Item> CAP_HEAD = ITEMS.register("cap_head", () -> new Item(new Item.Properties().durability(300)) {
+        @Override public EquipmentSlot getEquipmentSlot(ItemStack stack) { return EquipmentSlot.HEAD; }
+        @Override public com.google.common.collect.Multimap<net.minecraft.world.entity.ai.attributes.Attribute,
+                net.minecraft.world.entity.ai.attributes.AttributeModifier> getDefaultAttributeModifiers(EquipmentSlot slot) {
+            return slot == EquipmentSlot.HEAD ? com.google.common.collect.ImmutableMultimap.of(
+                    net.minecraft.world.entity.ai.attributes.Attributes.ARMOR,
+                    new net.minecraft.world.entity.ai.attributes.AttributeModifier(
+                            java.util.UUID.fromString("fa90e87c-a3cf-45ca-8004-b1449b96943b"), "Foreign armor", 4,
+                            net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADDITION)) : super.getDefaultAttributeModifiers(slot);
+        }
+        @Override public net.minecraftforge.common.capabilities.ICapabilityProvider initCapabilities(ItemStack stack, CompoundTag nbt) {
+            return CAP_ITEM.get().initCapabilities(stack, nbt);
+        }
+    });
+    public static final RegistryObject<Item> NONSTANDARD_HEAD = ITEMS.register("nonstandard_head", () -> new Item(new Item.Properties().stacksTo(1)) {
+        @Override public boolean canEquip(ItemStack stack, EquipmentSlot slot, net.minecraft.world.entity.Entity entity) {
+            return slot == EquipmentSlot.HEAD;
+        }
+    });
     public static final RegistryObject<Item> CHEST = ITEMS.register("chest", () -> new Item(new Item.Properties().stacksTo(1)) {
         @Override public EquipmentSlot getEquipmentSlot(ItemStack stack) { return EquipmentSlot.CHEST; }
     });

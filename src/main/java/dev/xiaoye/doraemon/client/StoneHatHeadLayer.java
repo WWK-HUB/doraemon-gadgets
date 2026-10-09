@@ -2,8 +2,8 @@ package dev.xiaoye.doraemon.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.xiaoye.doraemon.DoraemonGadgets;
-import dev.xiaoye.doraemon.registry.GadgetRegistry;
-import dev.xiaoye.doraemon.stonehat.StoneHatState;
+import dev.xiaoye.doraemon.equipment.GadgetEquipment;
+import dev.xiaoye.doraemon.equipment.HeadAttachments;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.HeadedModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -22,7 +22,6 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.ItemStack;
 
 /** 石头帽壳体跟随原版头部姿态；直接佩戴与安装在头盔上使用不同的尺寸和高度。 */
 public final class StoneHatHeadLayer<T extends LivingEntity, M extends EntityModel<T> & HeadedModel> extends RenderLayer<T, M> {
@@ -66,11 +65,11 @@ public final class StoneHatHeadLayer<T extends LivingEntity, M extends EntityMod
 
     @Override public void render(PoseStack pose, MultiBufferSource buffers, int light, T entity,
             float limbSwing, float limbAmount, float partialTick, float age, float headYaw, float headPitch) {
-        ItemStack head = entity.getItemBySlot(EquipmentSlot.HEAD);
-        boolean worn = head.is(GadgetRegistry.STONE_HAT.get());
-        boolean installed = !worn && StoneHatState.isInstalled(head);
-        if (entity.isInvisible() || (!worn && !installed)) return;
-        ModelPart shell = worn ? this.worn : this.installed;
+        var equipped = GadgetEquipment.head(entity, HeadAttachments.Type.STONE_HAT);
+        if (equipped == null || !equipped.visible() || entity.isInvisible()) return;
+        boolean overHelmet = HeadAttachments.isHeadEquipment(entity.getItemBySlot(EquipmentSlot.HEAD))
+                || HeadAttachments.has(equipped.stack(), HeadAttachments.Type.STONE_HAT);
+        ModelPart shell = overHelmet ? this.installed : this.worn;
         // 与父级头部件逐 tick 同位姿（含蹲伏、转头、armor stand 头部高度）
         shell.copyFrom(getParentModel().getHead());
         var buffer = buffers.getBuffer(RenderType.armorCutoutNoCull(TEXTURE));

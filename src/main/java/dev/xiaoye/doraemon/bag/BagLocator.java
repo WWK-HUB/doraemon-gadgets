@@ -5,6 +5,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import dev.xiaoye.doraemon.equipment.GadgetEquipment;
 import java.util.UUID;
 
 /**
@@ -19,6 +20,10 @@ public final class BagLocator {
         ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
         BagSource worn = fromChest(chest, bagId);
         if (worn != null) return worn;
+        for (var equipped : GadgetEquipment.accessories(player)) {
+            if (isBagAccessory(equipped) && bagId.equals(BagData.idOrNull(equipped.stack())))
+                return BagSource.accessory(equipped);
+        }
         Inventory inventory = player.getInventory();
         for (ItemStack stack : inventory.items) {
             if (BagData.isBag(stack) && bagId.equals(BagData.idOrNull(stack))) return BagSource.direct(stack);
@@ -31,8 +36,8 @@ public final class BagLocator {
 
     /**
      * The bag the quick slots act on: the most recently opened one while it is still
-     * carried, then the worn chest slot, a bag installed in the worn chestplate, the
-     * hotbar, the offhand and finally the first bag anywhere in the inventory.
+     * carried, then the worn chest slot, its installed bag, Curios belt/back slots,
+     * the hotbar, the offhand and finally the first bag anywhere in the inventory.
      */
     public static UUID select(Player player) {
         if (player == null) return null;
@@ -45,6 +50,15 @@ public final class BagLocator {
         }
         UUID installed = BagData.installedId(chest);
         if (installed != null) return installed;
+        for (var equipped : GadgetEquipment.accessories(player)) {
+            if (!isBagAccessory(equipped)) continue;
+            UUID id = BagData.idOrNull(equipped.stack());
+            if (id == null && !player.level().isClientSide) {
+                id = BagData.ensureId(equipped.stack());
+                equipped.commit().accept(equipped.stack());
+            }
+            if (id != null) return id;
+        }
         Inventory inventory = player.getInventory();
         for (int i = 0; i < inventory.getSelectionSize(); i++) {
             UUID id = bagIdOf(inventory.items.get(i));
@@ -61,13 +75,16 @@ public final class BagLocator {
         return null;
     }
 
-    /** A bag worn directly, or the bag installed in the worn chestplate. */
+    /** One equipped bag, including a chest attachment or a supported accessory slot. */
     public static BagSource worn(Player player) {
         if (player == null) return null;
-        ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
-        if (BagData.isBag(chest)) return BagSource.direct(chest);
-        if (BagData.hasInstalledBag(chest)) return BagSource.installed(chest);
-        return null;
+        var equipped = GadgetEquipment.bag(player);
+        if (equipped == null) return null;
+        return switch (equipped.source()) {
+            case ATTACHMENT -> BagSource.installed(equipped.stack());
+            case ACCESSORY -> BagSource.accessory(equipped);
+            case ARMOR -> BagSource.direct(equipped.stack());
+        };
     }
 
     public static boolean isWorn(Player player) {
@@ -78,6 +95,7 @@ public final class BagLocator {
         if (player == null) return 0;
         ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
         int found = BagData.isBag(chest) || BagData.hasInstalledBag(chest) ? 1 : 0;
+        for (var equipped : GadgetEquipment.accessories(player)) if (isBagAccessory(equipped)) found++;
         Inventory inventory = player.getInventory();
         for (ItemStack stack : inventory.items) {
             if (BagData.isBag(stack)) found++;
@@ -97,6 +115,10 @@ public final class BagLocator {
 
     private static UUID bagIdOf(ItemStack stack) {
         return BagData.isBag(stack) ? BagData.idOrNull(stack) : null;
+    }
+
+    private static boolean isBagAccessory(GadgetEquipment.Equipped equipped) {
+        return BagData.isBag(equipped.stack()) && (equipped.slot().equals("belt") || equipped.slot().equals("back"));
     }
 
     private BagLocator() {}

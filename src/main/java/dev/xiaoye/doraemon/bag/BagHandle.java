@@ -37,7 +37,7 @@ public final class BagHandle {
 
     /** Re-resolved on every call: a bag the player no longer carries is unreachable. */
     public boolean accessible() {
-        return BagLocator.find(player, bagId) != null;
+        return player.isAlive() && !player.isSpectator() && BagLocator.find(player, bagId) != null;
     }
 
     public NonNullList<ItemStack> storage() {

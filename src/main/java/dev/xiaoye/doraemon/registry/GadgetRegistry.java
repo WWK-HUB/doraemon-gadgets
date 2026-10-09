@@ -14,6 +14,9 @@ import dev.xiaoye.doraemon.enlarginglight.EnlargingLightItem;
 import dev.xiaoye.doraemon.enlarginglight.ShrinkingLightItem;
 import dev.xiaoye.doraemon.encyclopedia.EncyclopediaItem;
 import dev.xiaoye.doraemon.gravitypaint.GravityPaintItem;
+import dev.xiaoye.doraemon.equipment.HeadAttachmentRecipe;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
 import dev.xiaoye.doraemon.momotaro.MomotaroDumplingItem;
 import dev.xiaoye.doraemon.momotaro.MomotaroDumplingProjectile;
 import dev.xiaoye.doraemon.orchestra.OrchestraEntity;
@@ -43,6 +46,11 @@ public final class GadgetRegistry {
     private static final DeferredRegister<EntityType<?>> WORLD_ENTITIES = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, DoraemonGadgets.MOD_ID);
     private static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(ForgeRegistries.BLOCKS, DoraemonGadgets.MOD_ID);
     private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, DoraemonGadgets.MOD_ID);
+    private static final DeferredRegister<RecipeSerializer<?>> RECIPES = DeferredRegister.create(ForgeRegistries.RECIPE_SERIALIZERS, DoraemonGadgets.MOD_ID);
+    public static final RegistryObject<RecipeSerializer<HeadAttachmentRecipe>> HEAD_ATTACHMENT_INSTALL = RECIPES.register("head_attachment_install", () ->
+            new SimpleCraftingRecipeSerializer<>((id, category) -> new HeadAttachmentRecipe(id, category, false)));
+    public static final RegistryObject<RecipeSerializer<HeadAttachmentRecipe>> HEAD_ATTACHMENT_REMOVE = RECIPES.register("head_attachment_remove", () ->
+            new SimpleCraftingRecipeSerializer<>((id, category) -> new HeadAttachmentRecipe(id, category, true)));
     public static final RegistryObject<Item> FUTURE_TECHNOLOGY_CORE = ITEMS.register("future_technology_core", () -> new Item(new Item.Properties()));
     public static final RegistryObject<EncyclopediaItem> FUTURE_TECHNOLOGY_ENCYCLOPEDIA = ITEMS.register("future_technology_encyclopedia", EncyclopediaItem::new);
     public static final RegistryObject<AirCannonItem> AIR_CANNON = ITEMS.register("air_cannon", AirCannonItem::new);
@@ -96,6 +104,7 @@ public final class GadgetRegistry {
     public static void register(IEventBus bus) {
         BLOCKS.register(bus);
         ITEMS.register(bus);
+        RECIPES.register(bus);
         ENTITIES.register(bus);
         WORLD_ENTITIES.register(bus);
         MENUS.register(bus);

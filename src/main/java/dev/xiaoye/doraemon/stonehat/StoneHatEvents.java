@@ -13,6 +13,7 @@ import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.joml.Vector3f;
@@ -79,6 +80,16 @@ public final class StoneHatEvents {
     }
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent event) {
         if (!event.getEntity().level().isClientSide) clear(event.getEntity());
+    }
+    @SubscribeEvent public static void login(PlayerEvent.PlayerLoggedInEvent event) { clear(event.getEntity()); }
+    @SubscribeEvent public static void respawn(PlayerEvent.PlayerRespawnEvent event) { clear(event.getEntity()); }
+    @SubscribeEvent public static void dimension(PlayerEvent.PlayerChangedDimensionEvent event) {
+        // Preserve the attack-reveal timer so teleporting cannot bypass it.
+        HIDDEN_LAST_TICK.remove(event.getEntity().getUUID());
+        PARTICLE_TICKS.remove(event.getEntity().getUUID());
+    }
+    @SubscribeEvent public static void stopped(ServerStoppedEvent event) {
+        HIDDEN_LAST_TICK.clear(); PARTICLE_TICKS.clear(); StoneHatState.clearAll();
     }
     private static void clear(Player player) {
         StoneHatState.clear(player);
