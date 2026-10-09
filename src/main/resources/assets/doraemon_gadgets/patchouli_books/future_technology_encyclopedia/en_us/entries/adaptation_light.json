@@ -1,0 +1,50 @@
+{
+  "name": "item.doraemon_gadgets.adaptation_light",
+  "category": "doraemon_gadgets:environment",
+  "icon": "doraemon_gadgets:adaptation_light",
+  "sortnum": 2,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "encyclopedia.doraemon_gadgets.entry.adaptation_light.intro",
+      "anchor": "overview",
+      "title": "item.doraemon_gadgets.adaptation_light",
+      "item": "doraemon_gadgets:adaptation_light"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "encyclopedia.doraemon_gadgets.title.toc",
+      "text": "encyclopedia.doraemon_gadgets.entry.adaptation_light.toc",
+      "anchor": "contents"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "title": "encyclopedia.doraemon_gadgets.entry.adaptation_light.use_title.1",
+      "text": "encyclopedia.doraemon_gadgets.entry.adaptation_light.use.1",
+      "anchor": "use_1",
+      "item": "doraemon_gadgets:adaptation_light"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "doraemon_gadgets:adaptation_light",
+      "text": "encyclopedia.doraemon_gadgets.recipe.note",
+      "anchor": "crafting"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "encyclopedia.doraemon_gadgets.title.tips",
+      "text": "encyclopedia.doraemon_gadgets.entry.adaptation_light.tips",
+      "anchor": "tips"
+    },
+    {
+      "type": "patchouli:relations",
+      "title": "encyclopedia.doraemon_gadgets.title.related",
+      "entries": [
+        "doraemon_gadgets:take_copter",
+        "doraemon_gadgets:gravity_paint"
+      ],
+      "anchor": "related"
+    }
+  ]
+}

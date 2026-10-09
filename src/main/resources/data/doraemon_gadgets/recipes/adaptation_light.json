@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GAG",
+    "CXC",
+    "PMD"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:glass_pane"
+    },
+    "A": {
+      "item": "minecraft:amethyst_shard"
+    },
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "P": {
+      "item": "minecraft:prismarine_shard"
+    },
+    "M": {
+      "item": "minecraft:magma_cream"
+    },
+    "X": {
+      "item": "doraemon_gadgets:future_technology_core"
+    },
+    "D": {
+      "item": "minecraft:glowstone_dust"
+    }
+  },
+  "result": {
+    "item": "doraemon_gadgets:adaptation_light",
+    "count": 1
+  }
+}

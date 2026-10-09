@@ -1,0 +1,81 @@
+{
+  "name": "item.doraemon_gadgets.retrieval_bag",
+  "category": "doraemon_gadgets:storage",
+  "icon": "doraemon_gadgets:retrieval_bag",
+  "sortnum": 1,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "encyclopedia.doraemon_gadgets.entry.retrieval_bag.intro",
+      "anchor": "overview",
+      "title": "item.doraemon_gadgets.retrieval_bag",
+      "item": "doraemon_gadgets:retrieval_bag"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "encyclopedia.doraemon_gadgets.title.toc",
+      "text": "encyclopedia.doraemon_gadgets.entry.retrieval_bag.toc",
+      "anchor": "contents"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "title": "encyclopedia.doraemon_gadgets.entry.retrieval_bag.use_title.1",
+      "text": "encyclopedia.doraemon_gadgets.entry.retrieval_bag.use.1",
+      "anchor": "use_1",
+      "item": "doraemon_gadgets:retrieval_bag"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "encyclopedia.doraemon_gadgets.entry.retrieval_bag.use_title.2",
+      "text": "encyclopedia.doraemon_gadgets.entry.retrieval_bag.use.2",
+      "anchor": "use_2"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "encyclopedia.doraemon_gadgets.entry.retrieval_bag.use_title.3",
+      "text": "encyclopedia.doraemon_gadgets.entry.retrieval_bag.use.3",
+      "anchor": "use_3"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "encyclopedia.doraemon_gadgets.entry.retrieval_bag.use_title.4",
+      "text": "encyclopedia.doraemon_gadgets.entry.retrieval_bag.use.4",
+      "anchor": "use_4"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "encyclopedia.doraemon_gadgets.entry.retrieval_bag.use_title.5",
+      "text": "encyclopedia.doraemon_gadgets.entry.retrieval_bag.use.5",
+      "anchor": "use_5"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "encyclopedia.doraemon_gadgets.entry.retrieval_bag.use_title.6",
+      "text": "encyclopedia.doraemon_gadgets.entry.retrieval_bag.use.6",
+      "anchor": "use_6"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "doraemon_gadgets:retrieval_bag",
+      "text": "encyclopedia.doraemon_gadgets.recipe.note",
+      "anchor": "crafting"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "encyclopedia.doraemon_gadgets.title.tips",
+      "text": "encyclopedia.doraemon_gadgets.entry.retrieval_bag.tips",
+      "anchor": "tips"
+    },
+    {
+      "type": "patchouli:relations",
+      "title": "encyclopedia.doraemon_gadgets.title.related",
+      "entries": [
+        "doraemon_gadgets:bag",
+        "doraemon_gadgets:momotaro_dumpling",
+        "doraemon_gadgets:enlarging_light"
+      ],
+      "anchor": "related"
+    }
+  ]
+}

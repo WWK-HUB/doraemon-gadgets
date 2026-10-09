@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "NRN",
+    "CXC",
+    "LJR"
+  ],
+  "key": {
+    "N": {
+      "item": "minecraft:note_block"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "L": {
+      "item": "minecraft:lead"
+    },
+    "J": {
+      "item": "minecraft:jukebox"
+    },
+    "X": {
+      "item": "doraemon_gadgets:future_technology_core"
+    }
+  },
+  "result": {
+    "item": "doraemon_gadgets:orchestra",
+    "count": 1
+  }
+}

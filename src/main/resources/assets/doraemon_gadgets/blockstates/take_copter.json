@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "doraemon_gadgets:block/take_copter_whole",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "doraemon_gadgets:block/take_copter_whole",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "doraemon_gadgets:block/take_copter_whole",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "doraemon_gadgets:block/take_copter_whole",
+      "y": 270
+    }
+  }
+}

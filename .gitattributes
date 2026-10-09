@@ -1,0 +1,12 @@
+* text=auto
+gradlew text eol=lf
+*.sh text eol=lf
+*.png -text
+*.jpg -text
+*.jpeg -text
+*.gif -text
+*.nbt -text
+*.jar -text
+*.ogg -text
+*.mp3 -text
+*.zip -text

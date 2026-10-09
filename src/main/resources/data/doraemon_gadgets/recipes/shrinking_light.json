@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GAG",
+    "CXC",
+    "RER"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:glass_pane"
+    },
+    "A": {
+      "item": "minecraft:amethyst_shard"
+    },
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "E": {
+      "item": "minecraft:fermented_spider_eye"
+    },
+    "X": {
+      "item": "doraemon_gadgets:future_technology_core"
+    }
+  },
+  "result": {
+    "item": "doraemon_gadgets:shrinking_light",
+    "count": 1
+  }
+}

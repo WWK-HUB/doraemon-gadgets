@@ -1,0 +1,62 @@
+{
+  "name": "item.doraemon_gadgets.gravity_paint",
+  "category": "doraemon_gadgets:environment",
+  "icon": "doraemon_gadgets:gravity_paint",
+  "sortnum": 3,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "encyclopedia.doraemon_gadgets.entry.gravity_paint.intro",
+      "anchor": "overview",
+      "title": "item.doraemon_gadgets.gravity_paint",
+      "item": "doraemon_gadgets:gravity_paint"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "encyclopedia.doraemon_gadgets.title.toc",
+      "text": "encyclopedia.doraemon_gadgets.entry.gravity_paint.toc",
+      "anchor": "contents"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "title": "encyclopedia.doraemon_gadgets.entry.gravity_paint.use_title.1",
+      "text": "encyclopedia.doraemon_gadgets.entry.gravity_paint.use.1",
+      "anchor": "use_1",
+      "item": "doraemon_gadgets:gravity_paint"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "encyclopedia.doraemon_gadgets.entry.gravity_paint.use_title.2",
+      "text": "encyclopedia.doraemon_gadgets.entry.gravity_paint.use.2",
+      "anchor": "use_2"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "encyclopedia.doraemon_gadgets.entry.gravity_paint.use_title.3",
+      "text": "encyclopedia.doraemon_gadgets.entry.gravity_paint.use.3",
+      "anchor": "use_3"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "doraemon_gadgets:gravity_paint",
+      "text": "encyclopedia.doraemon_gadgets.recipe.note",
+      "anchor": "crafting"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "encyclopedia.doraemon_gadgets.title.tips",
+      "text": "encyclopedia.doraemon_gadgets.entry.gravity_paint.tips",
+      "anchor": "tips"
+    },
+    {
+      "type": "patchouli:relations",
+      "title": "encyclopedia.doraemon_gadgets.title.related",
+      "entries": [
+        "doraemon_gadgets:take_copter",
+        "doraemon_gadgets:adaptation_light"
+      ],
+      "anchor": "related"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "DED",
+    "SXS",
+    "IAI"
+  ],
+  "key": {
+    "D": {
+      "item": "minecraft:magenta_dye"
+    },
+    "E": {
+      "item": "minecraft:ender_pearl"
+    },
+    "S": {
+      "item": "minecraft:slime_ball"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "A": {
+      "item": "minecraft:amethyst_shard"
+    },
+    "X": {
+      "item": "doraemon_gadgets:future_technology_core"
+    }
+  },
+  "result": {
+    "item": "doraemon_gadgets:gravity_paint",
+    "count": 1
+  }
+}

@@ -1,0 +1,145 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "body": "doraemon_gadgets:item/bag",
+    "particle": "doraemon_gadgets:item/bag"
+  },
+  "elements": [
+    {
+      "from": [
+        4.5,
+        5.5,
+        7.25
+      ],
+      "to": [
+        11.5,
+        10.5,
+        8.75
+      ],
+      "faces": {
+        "north": {
+          "texture": "#body",
+          "uv": [
+            7.4,
+            8.3,
+            8.5,
+            9.2
+          ]
+        },
+        "south": {
+          "texture": "#body",
+          "uv": [
+            4.05,
+            5.8,
+            11.95,
+            9.6
+          ]
+        },
+        "east": {
+          "texture": "#body",
+          "uv": [
+            7.4,
+            8.3,
+            8.5,
+            9.2
+          ]
+        },
+        "west": {
+          "texture": "#body",
+          "uv": [
+            7.4,
+            8.3,
+            8.5,
+            9.2
+          ]
+        },
+        "up": {
+          "texture": "#body",
+          "uv": [
+            7.4,
+            8.3,
+            8.5,
+            9.2
+          ]
+        },
+        "down": {
+          "texture": "#body",
+          "uv": [
+            7.4,
+            8.3,
+            8.5,
+            9.2
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        4.2,
+        10.5,
+        7.1
+      ],
+      "to": [
+        11.8,
+        11.5,
+        8.9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#body",
+          "uv": [
+            7.4,
+            8.3,
+            8.5,
+            9.2
+          ]
+        },
+        "south": {
+          "texture": "#body",
+          "uv": [
+            7.4,
+            8.3,
+            8.5,
+            9.2
+          ]
+        },
+        "east": {
+          "texture": "#body",
+          "uv": [
+            7.4,
+            8.3,
+            8.5,
+            9.2
+          ]
+        },
+        "west": {
+          "texture": "#body",
+          "uv": [
+            7.4,
+            8.3,
+            8.5,
+            9.2
+          ]
+        },
+        "up": {
+          "texture": "#body",
+          "uv": [
+            7.4,
+            8.3,
+            8.5,
+            9.2
+          ]
+        },
+        "down": {
+          "texture": "#body",
+          "uv": [
+            7.4,
+            8.3,
+            8.5,
+            9.2
+          ]
+        }
+      }
+    }
+  ]
+}

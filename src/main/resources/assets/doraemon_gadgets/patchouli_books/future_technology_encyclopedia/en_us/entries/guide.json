@@ -1,0 +1,44 @@
+{
+  "name": "encyclopedia.doraemon_gadgets.guide.name",
+  "category": "doraemon_gadgets:basics",
+  "icon": "doraemon_gadgets:future_technology_encyclopedia",
+  "sortnum": 0,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "encyclopedia.doraemon_gadgets.guide.page.0",
+      "anchor": "page_0"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "encyclopedia.doraemon_gadgets.guide.page.1",
+      "anchor": "page_1",
+      "title": "encyclopedia.doraemon_gadgets.guide.title.1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "encyclopedia.doraemon_gadgets.guide.page.2",
+      "anchor": "page_2",
+      "title": "encyclopedia.doraemon_gadgets.guide.title.2"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "encyclopedia.doraemon_gadgets.guide.page.3",
+      "anchor": "page_3",
+      "title": "encyclopedia.doraemon_gadgets.guide.title.3"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "encyclopedia.doraemon_gadgets.guide.page.4",
+      "anchor": "page_4",
+      "title": "encyclopedia.doraemon_gadgets.guide.title.4"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "doraemon_gadgets:future_technology_encyclopedia",
+      "text": "encyclopedia.doraemon_gadgets.guide.recipe",
+      "anchor": "crafting"
+    }
+  ]
+}

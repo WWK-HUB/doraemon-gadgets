@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " I ",
+    "AXA",
+    " I "
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "A": {
+      "item": "minecraft:amethyst_shard"
+    },
+    "X": {
+      "item": "doraemon_gadgets:future_technology_core"
+    }
+  },
+  "result": {
+    "item": "doraemon_gadgets:through_ring",
+    "count": 1
+  }
+}

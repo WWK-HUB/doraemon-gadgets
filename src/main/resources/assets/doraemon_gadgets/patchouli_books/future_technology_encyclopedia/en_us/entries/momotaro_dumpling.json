@@ -1,0 +1,62 @@
+{
+  "name": "item.doraemon_gadgets.momotaro_dumpling",
+  "category": "doraemon_gadgets:creatures",
+  "icon": "doraemon_gadgets:momotaro_dumpling",
+  "sortnum": 0,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "encyclopedia.doraemon_gadgets.entry.momotaro_dumpling.intro",
+      "anchor": "overview",
+      "title": "item.doraemon_gadgets.momotaro_dumpling",
+      "item": "doraemon_gadgets:momotaro_dumpling"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "encyclopedia.doraemon_gadgets.title.toc",
+      "text": "encyclopedia.doraemon_gadgets.entry.momotaro_dumpling.toc",
+      "anchor": "contents"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "title": "encyclopedia.doraemon_gadgets.entry.momotaro_dumpling.use_title.1",
+      "text": "encyclopedia.doraemon_gadgets.entry.momotaro_dumpling.use.1",
+      "anchor": "use_1",
+      "item": "doraemon_gadgets:momotaro_dumpling"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "encyclopedia.doraemon_gadgets.entry.momotaro_dumpling.use_title.2",
+      "text": "encyclopedia.doraemon_gadgets.entry.momotaro_dumpling.use.2",
+      "anchor": "use_2"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "encyclopedia.doraemon_gadgets.entry.momotaro_dumpling.use_title.3",
+      "text": "encyclopedia.doraemon_gadgets.entry.momotaro_dumpling.use.3",
+      "anchor": "use_3"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "doraemon_gadgets:momotaro_dumpling",
+      "text": "encyclopedia.doraemon_gadgets.recipe.note",
+      "anchor": "crafting"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "encyclopedia.doraemon_gadgets.title.tips",
+      "text": "encyclopedia.doraemon_gadgets.entry.momotaro_dumpling.tips",
+      "anchor": "tips"
+    },
+    {
+      "type": "patchouli:relations",
+      "title": "encyclopedia.doraemon_gadgets.title.related",
+      "entries": [
+        "doraemon_gadgets:enlarging_light",
+        "doraemon_gadgets:retrieval_bag"
+      ],
+      "anchor": "related"
+    }
+  ]
+}

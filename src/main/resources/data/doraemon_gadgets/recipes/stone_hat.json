@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SGS",
+    "LHL",
+    " A "
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:smooth_stone"
+    },
+    "G": {
+      "item": "minecraft:gray_dye"
+    },
+    "L": {
+      "item": "minecraft:stone"
+    },
+    "H": {
+      "item": "minecraft:leather_helmet"
+    },
+    "A": {
+      "item": "minecraft:amethyst_shard"
+    }
+  },
+  "result": {
+    "item": "doraemon_gadgets:stone_hat",
+    "count": 1
+  }
+}

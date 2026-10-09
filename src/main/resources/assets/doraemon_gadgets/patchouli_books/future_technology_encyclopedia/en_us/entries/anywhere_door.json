@@ -1,0 +1,56 @@
+{
+  "name": "block.doraemon_gadgets.anywhere_door",
+  "category": "doraemon_gadgets:mobility",
+  "icon": "doraemon_gadgets:anywhere_door",
+  "sortnum": 1,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "encyclopedia.doraemon_gadgets.entry.anywhere_door.intro",
+      "anchor": "overview",
+      "title": "block.doraemon_gadgets.anywhere_door",
+      "item": "doraemon_gadgets:anywhere_door"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "encyclopedia.doraemon_gadgets.title.toc",
+      "text": "encyclopedia.doraemon_gadgets.entry.anywhere_door.toc",
+      "anchor": "contents"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "title": "encyclopedia.doraemon_gadgets.entry.anywhere_door.use_title.1",
+      "text": "encyclopedia.doraemon_gadgets.entry.anywhere_door.use.1",
+      "anchor": "use_1",
+      "item": "doraemon_gadgets:anywhere_door"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "encyclopedia.doraemon_gadgets.entry.anywhere_door.use_title.2",
+      "text": "encyclopedia.doraemon_gadgets.entry.anywhere_door.use.2",
+      "anchor": "use_2"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "doraemon_gadgets:anywhere_door",
+      "text": "encyclopedia.doraemon_gadgets.recipe.note",
+      "anchor": "crafting"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "encyclopedia.doraemon_gadgets.title.tips",
+      "text": "encyclopedia.doraemon_gadgets.entry.anywhere_door.tips",
+      "anchor": "tips"
+    },
+    {
+      "type": "patchouli:relations",
+      "title": "encyclopedia.doraemon_gadgets.title.related",
+      "entries": [
+        "doraemon_gadgets:through_ring",
+        "doraemon_gadgets:take_copter"
+      ],
+      "anchor": "related"
+    }
+  ]
+}

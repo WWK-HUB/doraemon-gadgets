@@ -1,0 +1,22 @@
+{
+  "name": "item.doraemon_gadgets.future_technology_encyclopedia",
+  "landing_text": "encyclopedia.doraemon_gadgets.landing",
+  "subtitle": "encyclopedia.doraemon_gadgets.subtitle",
+  "version": 1,
+  "i18n": true,
+  "use_resource_pack": true,
+  "dont_generate_book": true,
+  "custom_book_item": "doraemon_gadgets:future_technology_encyclopedia",
+  "book_texture": "patchouli:textures/gui/book_blue.png",
+  "model": "doraemon_gadgets:future_technology_encyclopedia",
+  "text_color": "23344A",
+  "header_color": "14558A",
+  "nameplate_color": "D6EEFF",
+  "link_color": "176CB0",
+  "link_hover_color": "139FC7",
+  "use_blocky_font": true,
+  "show_progress": false,
+  "show_toasts": false,
+  "pause_game": true,
+  "text_overflow_mode": "resize"
+}

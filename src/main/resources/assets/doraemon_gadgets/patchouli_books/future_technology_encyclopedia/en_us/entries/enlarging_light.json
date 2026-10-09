@@ -1,0 +1,50 @@
+{
+  "name": "item.doraemon_gadgets.enlarging_light",
+  "category": "doraemon_gadgets:environment",
+  "icon": "doraemon_gadgets:enlarging_light",
+  "sortnum": 0,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "encyclopedia.doraemon_gadgets.entry.enlarging_light.intro",
+      "anchor": "overview",
+      "title": "item.doraemon_gadgets.enlarging_light",
+      "item": "doraemon_gadgets:enlarging_light"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "encyclopedia.doraemon_gadgets.title.toc",
+      "text": "encyclopedia.doraemon_gadgets.entry.enlarging_light.toc",
+      "anchor": "contents"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "title": "encyclopedia.doraemon_gadgets.entry.enlarging_light.use_title.1",
+      "text": "encyclopedia.doraemon_gadgets.entry.enlarging_light.use.1",
+      "anchor": "use_1",
+      "item": "doraemon_gadgets:enlarging_light"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "doraemon_gadgets:enlarging_light",
+      "text": "encyclopedia.doraemon_gadgets.recipe.note",
+      "anchor": "crafting"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "encyclopedia.doraemon_gadgets.title.tips",
+      "text": "encyclopedia.doraemon_gadgets.entry.enlarging_light.tips",
+      "anchor": "tips"
+    },
+    {
+      "type": "patchouli:relations",
+      "title": "encyclopedia.doraemon_gadgets.title.related",
+      "entries": [
+        "doraemon_gadgets:shrinking_light",
+        "doraemon_gadgets:momotaro_dumpling"
+      ],
+      "anchor": "related"
+    }
+  ]
+}

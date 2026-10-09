@@ -1,0 +1,56 @@
+{
+  "name": "item.doraemon_gadgets.stone_hat",
+  "category": "doraemon_gadgets:creatures",
+  "icon": "doraemon_gadgets:stone_hat",
+  "sortnum": 1,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "encyclopedia.doraemon_gadgets.entry.stone_hat.intro",
+      "anchor": "overview",
+      "title": "item.doraemon_gadgets.stone_hat",
+      "item": "doraemon_gadgets:stone_hat"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "encyclopedia.doraemon_gadgets.title.toc",
+      "text": "encyclopedia.doraemon_gadgets.entry.stone_hat.toc",
+      "anchor": "contents"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "title": "encyclopedia.doraemon_gadgets.entry.stone_hat.use_title.1",
+      "text": "encyclopedia.doraemon_gadgets.entry.stone_hat.use.1",
+      "anchor": "use_1",
+      "item": "doraemon_gadgets:stone_hat"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "encyclopedia.doraemon_gadgets.entry.stone_hat.use_title.2",
+      "text": "encyclopedia.doraemon_gadgets.entry.stone_hat.use.2",
+      "anchor": "use_2"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "doraemon_gadgets:stone_hat",
+      "text": "encyclopedia.doraemon_gadgets.recipe.note",
+      "anchor": "crafting"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "encyclopedia.doraemon_gadgets.title.tips",
+      "text": "encyclopedia.doraemon_gadgets.entry.stone_hat.tips",
+      "anchor": "tips"
+    },
+    {
+      "type": "patchouli:relations",
+      "title": "encyclopedia.doraemon_gadgets.title.related",
+      "entries": [
+        "doraemon_gadgets:take_copter",
+        "doraemon_gadgets:adaptation_light"
+      ],
+      "anchor": "related"
+    }
+  ]
+}

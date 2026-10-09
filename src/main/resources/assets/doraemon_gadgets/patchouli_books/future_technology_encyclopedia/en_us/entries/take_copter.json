@@ -1,0 +1,56 @@
+{
+  "name": "block.doraemon_gadgets.take_copter",
+  "category": "doraemon_gadgets:mobility",
+  "icon": "doraemon_gadgets:take_copter",
+  "sortnum": 0,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "encyclopedia.doraemon_gadgets.entry.take_copter.intro",
+      "anchor": "overview",
+      "title": "block.doraemon_gadgets.take_copter",
+      "item": "doraemon_gadgets:take_copter"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "encyclopedia.doraemon_gadgets.title.toc",
+      "text": "encyclopedia.doraemon_gadgets.entry.take_copter.toc",
+      "anchor": "contents"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "title": "encyclopedia.doraemon_gadgets.entry.take_copter.use_title.1",
+      "text": "encyclopedia.doraemon_gadgets.entry.take_copter.use.1",
+      "anchor": "use_1",
+      "item": "doraemon_gadgets:take_copter"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "encyclopedia.doraemon_gadgets.entry.take_copter.use_title.2",
+      "text": "encyclopedia.doraemon_gadgets.entry.take_copter.use.2",
+      "anchor": "use_2"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "doraemon_gadgets:take_copter",
+      "text": "encyclopedia.doraemon_gadgets.recipe.note",
+      "anchor": "crafting"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "encyclopedia.doraemon_gadgets.title.tips",
+      "text": "encyclopedia.doraemon_gadgets.entry.take_copter.tips",
+      "anchor": "tips"
+    },
+    {
+      "type": "patchouli:relations",
+      "title": "encyclopedia.doraemon_gadgets.title.related",
+      "entries": [
+        "doraemon_gadgets:stone_hat",
+        "doraemon_gadgets:anywhere_door"
+      ],
+      "anchor": "related"
+    }
+  ]
+}

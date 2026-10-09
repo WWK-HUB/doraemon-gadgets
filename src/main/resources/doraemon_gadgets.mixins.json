@@ -1,0 +1,31 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.xiaoye.doraemon.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "doraemon_gadgets.refmap.json",
+  "mixins": [
+    "TunnelMovementMixin",
+    "MomotaroEntityMixin",
+    "MomotaroMobControlMixin",
+    "MomotaroShulkerMixin",
+    "MomotaroSaddleInputMixin",
+    "MomotaroRavagerMixin",
+    "GravityTravelMixin",
+    "GravityPlayerMovementMixin",
+    "GravityPaintBlockMixin",
+    "GravityPlayerGeometryMixin",
+    "GravityItemEntityMixin"
+  ],
+  "client": [
+    "LightTextureAdaptationMixin",
+    "GravityCameraAccessor",
+    "GravityLocalPlayerMixin",
+    "GravityScreenEffectMixin",
+    "StoneHatHeadItemMixin",
+    "GravityItemRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

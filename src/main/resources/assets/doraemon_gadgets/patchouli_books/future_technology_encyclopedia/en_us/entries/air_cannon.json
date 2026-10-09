@@ -1,0 +1,49 @@
+{
+  "name": "item.doraemon_gadgets.air_cannon",
+  "category": "doraemon_gadgets:support",
+  "icon": "doraemon_gadgets:air_cannon",
+  "sortnum": 0,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "encyclopedia.doraemon_gadgets.entry.air_cannon.intro",
+      "anchor": "overview",
+      "title": "item.doraemon_gadgets.air_cannon",
+      "item": "doraemon_gadgets:air_cannon"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "encyclopedia.doraemon_gadgets.title.toc",
+      "text": "encyclopedia.doraemon_gadgets.entry.air_cannon.toc",
+      "anchor": "contents"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "title": "encyclopedia.doraemon_gadgets.entry.air_cannon.use_title.1",
+      "text": "encyclopedia.doraemon_gadgets.entry.air_cannon.use.1",
+      "anchor": "use_1",
+      "item": "doraemon_gadgets:air_cannon"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "doraemon_gadgets:air_cannon",
+      "text": "encyclopedia.doraemon_gadgets.recipe.note",
+      "anchor": "crafting"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "encyclopedia.doraemon_gadgets.title.tips",
+      "text": "encyclopedia.doraemon_gadgets.entry.air_cannon.tips",
+      "anchor": "tips"
+    },
+    {
+      "type": "patchouli:relations",
+      "title": "encyclopedia.doraemon_gadgets.title.related",
+      "entries": [
+        "doraemon_gadgets:stone_hat"
+      ],
+      "anchor": "related"
+    }
+  ]
+}

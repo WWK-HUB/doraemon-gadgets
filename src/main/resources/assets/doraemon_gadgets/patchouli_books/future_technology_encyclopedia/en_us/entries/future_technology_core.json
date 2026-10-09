@@ -1,0 +1,50 @@
+{
+  "name": "item.doraemon_gadgets.future_technology_core",
+  "category": "doraemon_gadgets:basics",
+  "icon": "doraemon_gadgets:future_technology_core",
+  "sortnum": 1,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "encyclopedia.doraemon_gadgets.entry.future_technology_core.intro",
+      "anchor": "overview",
+      "title": "item.doraemon_gadgets.future_technology_core",
+      "item": "doraemon_gadgets:future_technology_core"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "encyclopedia.doraemon_gadgets.title.toc",
+      "text": "encyclopedia.doraemon_gadgets.entry.future_technology_core.toc",
+      "anchor": "contents"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "title": "encyclopedia.doraemon_gadgets.entry.future_technology_core.use_title.1",
+      "text": "encyclopedia.doraemon_gadgets.entry.future_technology_core.use.1",
+      "anchor": "use_1",
+      "item": "doraemon_gadgets:future_technology_core"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "doraemon_gadgets:future_technology_core",
+      "text": "encyclopedia.doraemon_gadgets.recipe.note",
+      "anchor": "crafting"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "encyclopedia.doraemon_gadgets.title.tips",
+      "text": "encyclopedia.doraemon_gadgets.entry.future_technology_core.tips",
+      "anchor": "tips"
+    },
+    {
+      "type": "patchouli:relations",
+      "title": "encyclopedia.doraemon_gadgets.title.related",
+      "entries": [
+        "doraemon_gadgets:take_copter",
+        "doraemon_gadgets:bag"
+      ],
+      "anchor": "related"
+    }
+  ]
+}

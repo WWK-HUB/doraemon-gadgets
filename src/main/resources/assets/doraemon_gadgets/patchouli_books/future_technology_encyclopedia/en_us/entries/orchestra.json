@@ -1,0 +1,55 @@
+{
+  "name": "item.doraemon_gadgets.orchestra",
+  "category": "doraemon_gadgets:support",
+  "icon": "doraemon_gadgets:orchestra",
+  "sortnum": 1,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "encyclopedia.doraemon_gadgets.entry.orchestra.intro",
+      "anchor": "overview",
+      "title": "item.doraemon_gadgets.orchestra",
+      "item": "doraemon_gadgets:orchestra"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "encyclopedia.doraemon_gadgets.title.toc",
+      "text": "encyclopedia.doraemon_gadgets.entry.orchestra.toc",
+      "anchor": "contents"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "title": "encyclopedia.doraemon_gadgets.entry.orchestra.use_title.1",
+      "text": "encyclopedia.doraemon_gadgets.entry.orchestra.use.1",
+      "anchor": "use_1",
+      "item": "doraemon_gadgets:orchestra"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "encyclopedia.doraemon_gadgets.entry.orchestra.use_title.2",
+      "text": "encyclopedia.doraemon_gadgets.entry.orchestra.use.2",
+      "anchor": "use_2"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "doraemon_gadgets:orchestra",
+      "text": "encyclopedia.doraemon_gadgets.recipe.note",
+      "anchor": "crafting"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "encyclopedia.doraemon_gadgets.title.tips",
+      "text": "encyclopedia.doraemon_gadgets.entry.orchestra.tips",
+      "anchor": "tips"
+    },
+    {
+      "type": "patchouli:relations",
+      "title": "encyclopedia.doraemon_gadgets.title.related",
+      "entries": [
+        "doraemon_gadgets:take_copter"
+      ],
+      "anchor": "related"
+    }
+  ]
+}

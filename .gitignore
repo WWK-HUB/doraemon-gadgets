@@ -1,0 +1,17 @@
+.gradle/
+build/
+run/
+run-gametest/
+.tools/
+.idea/
+*.iml
+.mimosa/
+.video_agent/
+__pycache__/
+*.pyc
+*.pyo
+crash-reports/
+.env
+.env.*
+.codex/auth.json
+*.log

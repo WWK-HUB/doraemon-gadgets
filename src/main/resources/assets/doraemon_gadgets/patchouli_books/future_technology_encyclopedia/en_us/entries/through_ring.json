@@ -1,0 +1,55 @@
+{
+  "name": "item.doraemon_gadgets.through_ring",
+  "category": "doraemon_gadgets:mobility",
+  "icon": "doraemon_gadgets:through_ring",
+  "sortnum": 2,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "encyclopedia.doraemon_gadgets.entry.through_ring.intro",
+      "anchor": "overview",
+      "title": "item.doraemon_gadgets.through_ring",
+      "item": "doraemon_gadgets:through_ring"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "encyclopedia.doraemon_gadgets.title.toc",
+      "text": "encyclopedia.doraemon_gadgets.entry.through_ring.toc",
+      "anchor": "contents"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "title": "encyclopedia.doraemon_gadgets.entry.through_ring.use_title.1",
+      "text": "encyclopedia.doraemon_gadgets.entry.through_ring.use.1",
+      "anchor": "use_1",
+      "item": "doraemon_gadgets:through_ring"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "encyclopedia.doraemon_gadgets.entry.through_ring.use_title.2",
+      "text": "encyclopedia.doraemon_gadgets.entry.through_ring.use.2",
+      "anchor": "use_2"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "doraemon_gadgets:through_ring",
+      "text": "encyclopedia.doraemon_gadgets.recipe.note",
+      "anchor": "crafting"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "encyclopedia.doraemon_gadgets.title.tips",
+      "text": "encyclopedia.doraemon_gadgets.entry.through_ring.tips",
+      "anchor": "tips"
+    },
+    {
+      "type": "patchouli:relations",
+      "title": "encyclopedia.doraemon_gadgets.title.related",
+      "entries": [
+        "doraemon_gadgets:anywhere_door"
+      ],
+      "anchor": "related"
+    }
+  ]
+}

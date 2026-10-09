@@ -1,0 +1,17 @@
+{
+  "criteria": {
+    "joined_world": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "requirements": [
+    [
+      "joined_world"
+    ]
+  ],
+  "rewards": {
+    "loot": [
+      "doraemon_gadgets:encyclopedia_on_join"
+    ]
+  }
+}

@@ -1,0 +1,78 @@
+plugins {
+    id 'java'
+    id 'net.minecraftforge.gradle' version '6.0.54'
+    id 'org.spongepowered.mixin' version '0.7.38'
+}
+group = 'dev.xiaoye.doraemon'
+version = mod_version
+base { archivesName = mod_id }
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+repositories {
+    maven {
+        url 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
+    maven {
+        url 'https://maven.blamejared.com'
+        content { includeGroup 'vazkii.patchouli' }
+    }
+}
+minecraft {
+    mappings channel: 'official', version: minecraft_version
+    accessTransformer = file('src/main/resources/META-INF/accesstransformer.cfg')
+    runs {
+        configureEach {
+            workingDirectory project.file('run')
+            property 'forge.logging.console.level', 'info'
+            mods { doraemon_gadgets { source sourceSets.main } }
+        }
+        client {}
+        server { args '--nogui' }
+        gameTestServer {
+            def reloadWorld = providers.gradleProperty('compatTestWorld').getOrElse('')
+            if (reloadWorld && !(reloadWorld ==~ /[a-zA-Z0-9_-]+/)) throw new GradleException('compatTestWorld must be a simple name')
+            workingDirectory layout.buildDirectory.dir(reloadWorld ? "gametest-reload/${reloadWorld}" : "gametest/${java.util.UUID.randomUUID()}").get().asFile
+            property 'forge.enabledGameTestNamespaces', mod_id
+            property 'doraemon.compat.expectExisting', providers.gradleProperty('compatTestExpectExisting').getOrElse('false')
+        }
+    }
+}
+dependencies {
+    def compatVersions = [cold_sweat:['cold-sweat','VCWBWOkR'], toughasnails:['tough-as-nails','kWVOI0iS'],
+        curios:['curios','IPQlZkz1'], pehkui:['pehkui',providers.gradleProperty('compatPehkuiVersion').getOrElse('SQpqSgAE')], mekanism:['mekanism','uxe1WQp4'], glitchcore:['glitchcore','pYPZ5MNI']]
+    def compatTestMods = providers.gradleProperty('compatTestMods').getOrElse('').split(',').toList()
+    compatVersions.each { id, artifact ->
+        def coordinate = "maven.modrinth:${artifact[0]}:${artifact[1]}"
+        if (id in ['cold_sweat','toughasnails','curios']) compileOnly fg.deobf(coordinate)
+        if (compatTestMods.contains(id) || id == 'glitchcore' && compatTestMods.contains('toughasnails')) runtimeOnly fg.deobf(coordinate)
+    }
+    compileOnly fg.deobf('vazkii.patchouli:Patchouli:1.20.1-85-FORGE:api')
+    if (providers.gradleProperty('compatTestMods').getOrElse('').split(',').contains('patchouli'))
+        runtimeOnly fg.deobf('vazkii.patchouli:Patchouli:1.20.1-85-FORGE')
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    minecraftLibrary 'javazoom:jlayer:1.0.1'
+    minecraftLibrary 'com.google.zxing:core:3.5.3'
+    jarJar('javazoom:jlayer:1.0.1') { jarJar.ranged(it, '[1.0.1,1.0.2)') }
+    jarJar('com.google.zxing:core:3.5.3') { jarJar.ranged(it, '[3.5.3,3.6)') }
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+}
+
+jarJar.enable()
+mixin {
+    add sourceSets.main, 'doraemon_gadgets.refmap.json'
+    config 'doraemon_gadgets.mixins.json'
+}
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+tasks.named('test') { useJUnitPlatform() }
+tasks.named('processResources') {
+    filteringCharset = 'UTF-8'
+    inputs.property 'mod_version', project.version
+    filesMatching('META-INF/mods.toml') { expand(mod_version: project.version) }
+}
+tasks.named('jar') {
+    archiveClassifier = 'slim'
+    manifest { attributes 'Implementation-Version': project.version }
+    finalizedBy 'reobfJar'
+}
+tasks.named('jarJar') { archiveClassifier = '' }
