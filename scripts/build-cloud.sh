@@ -16,6 +16,8 @@ if ! java -version 2>&1 | head -n 1 | grep -Eq 'version "17\.'; then
     exit 1
 fi
 if [[ $# -eq 0 ]]; then
-    set -- build test runGameTestServer -x downloadAssets
+    # Release compilation/decompilation memory before launching the Minecraft server.
+    bash ./gradlew --no-daemon --max-workers=2 build test -x downloadAssets
+    set -- runGameTestServer -x downloadAssets
 fi
-exec bash ./gradlew --no-daemon "$@"
+exec bash ./gradlew --no-daemon --max-workers=2 "$@"
