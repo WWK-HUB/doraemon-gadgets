@@ -95,12 +95,15 @@ def relation(repo, local, remote):
     return "diverged"
 
 
-def fetch_head(repo, branch, expected):
+def fetch_head(repo, branch, expected, tracking=False):
     remote = remote_head(repo, branch)
     if expected and remote != expected:
         raise SyncError(f"Remote SHA does not match expected SHA: expected={expected}, actual={remote}")
     if remote:
-        git(repo, "fetch", "--no-tags", "origin", f"refs/heads/{branch}")
+        refspec = f"refs/heads/{branch}"
+        if tracking:
+            refspec += f":refs/remotes/origin/{branch}"
+        git(repo, "fetch", "--no-tags", "origin", refspec)
         fetched = value(repo, "rev-parse", "FETCH_HEAD")
         if fetched != remote:
             raise SyncError("Remote changed during fetch. Check status and retry the handoff.")
@@ -152,7 +155,7 @@ def check_outgoing(repo, head, base):
 def receive(repo, branch, expected):
     if changes(repo):
         raise SyncError("Receive requires a clean worktree, including untracked files.")
-    remote = fetch_head(repo, branch, expected)
+    remote = fetch_head(repo, branch, expected, tracking=True)
     if remote is None:
         raise SyncError(f"Remote branch does not exist: {branch}")
     local = local_head(repo, branch)
@@ -160,20 +163,55 @@ def receive(repo, branch, expected):
     if state in {"ahead", "diverged"}:
         raise SyncError(f"Receive stopped: local branch is {state}. Reconcile explicitly.")
     current = value(repo, "symbolic-ref", "--quiet", "--short", "HEAD")
-    if current != branch:
-        if local:
+    original = value(repo, "rev-parse", "HEAD")
+    message = value(repo, "log", "-1", "--format=%B", remote)
+    receipt = {"action": "receive", "branch": branch, "sha": remote, "clean": True,
+               "result": "received", "last_commit_message": message,
+               "next": "Read the handoff context and report this SHA before editing."}
+
+    # An explicit fetch alone does not make Git recognize an upstream in a
+    # single-branch clone. Keep existing mappings and add only this task's mapping.
+    refspec = f"refs/heads/{branch}:refs/remotes/origin/{branch}"
+    mappings = value(repo, "config", "--get-all", "remote.origin.fetch").splitlines()
+    if not any(mapping.lstrip("+") in {refspec, "refs/heads/*:refs/remotes/origin/*"}
+               for mapping in mappings):
+        git(repo, "config", "--local", "--add", "remote.origin.fetch", refspec)
+    # Prepare and verify upstream metadata before touching HEAD, index or files.
+    git(repo, "config", "--local", f"branch.{branch}.remote", "origin")
+    git(repo, "config", "--local", f"branch.{branch}.merge", f"refs/heads/{branch}")
+    created = False
+    prepared = False
+    try:
+        if local is None:
+            git(repo, "branch", "--no-track", branch, remote)
+            created = True
+        upstream = value(repo, "rev-parse", "--symbolic-full-name", f"{branch}@{{upstream}}")
+        if upstream != f"refs/remotes/origin/{branch}" or value(repo, "rev-parse", upstream) != remote:
+            raise SyncError("Receive upstream verification failed before checkout.")
+        if changes(repo) or value(repo, "rev-parse", "HEAD") != original:
+            raise SyncError("Worktree changed during receive preparation; checkout stopped.")
+        prepared = True
+        if current != branch:
             git(repo, "switch", branch)
-        else:
-            git(repo, "switch", "--create", branch, "--no-track", remote)
-    if local and local != remote:
-        git(repo, "merge", "--ff-only", "--no-edit", remote)
-    git(repo, "branch", "--set-upstream-to", f"origin/{branch}", branch)
+        if local and local != remote:
+            git(repo, "merge", "--ff-only", "--no-edit", remote)
+    except (SyncError, OSError, subprocess.TimeoutExpired):
+        # A failed fast-forward must not leave the receiver on another branch.
+        # Never reset/stash or overwrite edits that appeared during the operation.
+        now = value(repo, "symbolic-ref", "--quiet", "--short", "HEAD")
+        if prepared and now == branch and value(repo, "rev-parse", "HEAD") == remote and not changes(repo):
+            # Git may time out after checkout/fast-forward has already completed.
+            # A verified completed receive still needs a success receipt.
+            return receipt
+        if now == branch and current != branch and not changes(repo):
+            git(repo, "switch", current)
+        if created and value(repo, "symbolic-ref", "--quiet", "--short", "HEAD") != branch:
+            git(repo, "branch", "-d", branch, check=False)
+        raise
     actual = value(repo, "rev-parse", "HEAD")
     if actual != remote or changes(repo):
         raise SyncError("Receive verification failed; inspect the worktree before continuing.")
-    return {"action": "receive", "branch": branch, "sha": actual, "clean": True,
-            "result": "received", "last_commit_message": value(repo, "log", "-1", "--format=%B"),
-            "next": "Read the handoff context and report this SHA before editing."}
+    return receipt
 
 
 def handoff(repo, args):

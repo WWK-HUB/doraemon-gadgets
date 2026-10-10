@@ -151,6 +151,143 @@ class HandoffTests(unittest.TestCase):
         self.call(self.local, "receive", "--branch", "codex/missing", success=False)
         self.assertEqual(self.sha(self.local), self.baseline)
 
+    def single_branch_receiver(self):
+        receiver = self.root / "single-branch"
+        self.run_git(self.root, "clone", "--single-branch", "--branch", "main",
+                     str(self.remote), str(receiver))
+        self.configure(receiver)
+        self.assertEqual(self.run_git(receiver, "config", "--get-all", "remote.origin.fetch").stdout.strip(),
+                         b"+refs/heads/main:refs/remotes/origin/main")
+        self.change(self.local, body="task content\n")
+        self.commit(self.local)
+        self.run_git(self.local, "push")
+        return receiver, self.sha(self.local)
+
+    def receiver_snapshot(self, repo):
+        return (self.run_git(repo, "branch", "--show-current").stdout, self.sha(repo),
+                self.run_git(repo, "status", "--porcelain=v1", "-z", "--untracked-files=all").stdout,
+                self.run_git(repo, "diff", "--binary").stdout,
+                self.run_git(repo, "diff", "--cached", "--binary").stdout,
+                (repo / "sample.txt").read_bytes())
+
+    def assert_task_upstream(self, repo, sha):
+        self.assertEqual(self.run_git(repo, "rev-parse", "--symbolic-full-name", "@{upstream}").stdout.strip(),
+                         b"refs/remotes/origin/codex/task")
+        self.assertEqual(self.run_git(repo, "rev-parse", "@{upstream}").stdout.decode().strip(), sha)
+        self.assertEqual(self.run_git(repo, "config", "branch.codex/task.remote").stdout.strip(), b"origin")
+        self.assertEqual(self.run_git(repo, "config", "branch.codex/task.merge").stdout.strip(), b"refs/heads/codex/task")
+
+    def test_single_branch_first_and_repeated_receive_sets_upstream(self):
+        receiver, sha = self.single_branch_receiver()
+        received = self.receive(receiver, "--expected-sha", sha)
+        self.assertEqual(received["sha"], sha)
+        self.assertEqual(received["result"], "received")
+        self.assertEqual((receiver / "sample.txt").read_text(), "task content\n")
+        self.assert_task_upstream(receiver, sha)
+        mappings = self.run_git(receiver, "config", "--get-all", "remote.origin.fetch").stdout
+        self.assertIn(b"+refs/heads/main:refs/remotes/origin/main", mappings)
+        self.assertEqual(self.receive(receiver, "--expected-sha", sha)["sha"], sha)
+        self.assertEqual(self.run_git(receiver, "config", "--get-all", "remote.origin.fetch").stdout, mappings)
+        # A later ordinary fetch must continue updating the new tracking branch.
+        self.change(self.local, body="second update\n")
+        self.commit(self.local)
+        self.run_git(self.local, "push")
+        self.run_git(receiver, "fetch", "origin")
+        self.assert_task_upstream(receiver, self.sha(self.local))
+        self.assertEqual(self.receive(receiver)["sha"], self.sha(self.local))
+
+    def test_main_only_fetch_repairs_existing_task_upstream(self):
+        receiver, sha = self.single_branch_receiver()
+        self.run_git(receiver, "switch", "-c", "codex/task")
+        self.run_git(receiver, "config", "branch.codex/task.remote", "origin")
+        self.run_git(receiver, "config", "branch.codex/task.merge", "refs/heads/main")
+        self.assertEqual(self.receive(receiver, "--expected-sha", sha)["sha"], sha)
+        self.assert_task_upstream(receiver, sha)
+
+    def test_single_branch_bad_sha_preserves_receiver(self):
+        receiver, _ = self.single_branch_receiver()
+        before = self.receiver_snapshot(receiver)
+        self.receive(receiver, "--expected-sha", "1" * 40, success=False)
+        self.assertEqual(self.receiver_snapshot(receiver), before)
+        self.assertIsNone(SYNC.local_head(receiver, "codex/task"))
+
+    def test_single_branch_dirty_receiver_preserves_index_and_files(self):
+        receiver, sha = self.single_branch_receiver()
+        self.change(receiver, body="local staged work\n")
+        self.run_git(receiver, "add", "sample.txt")
+        self.change(receiver, body="local unstaged work\n")
+        self.change(receiver, "untracked.txt", "keep me\n")
+        before = self.receiver_snapshot(receiver)
+        self.receive(receiver, "--expected-sha", sha, success=False)
+        self.assertEqual(self.receiver_snapshot(receiver), before)
+        self.assertEqual((receiver / "untracked.txt").read_text(), "keep me\n")
+        self.assertIsNone(SYNC.local_head(receiver, "codex/task"))
+
+    def test_single_branch_config_lock_stops_before_checkout(self):
+        receiver, sha = self.single_branch_receiver()
+        before = self.receiver_snapshot(receiver)
+        (receiver / ".git" / "config.lock").write_text("another Git process\n")
+        self.receive(receiver, "--expected-sha", sha, success=False)
+        self.assertEqual(self.receiver_snapshot(receiver), before)
+        self.assertIsNone(SYNC.local_head(receiver, "codex/task"))
+
+    def test_single_branch_preparation_failures_preserve_receiver(self):
+        receiver, sha = self.single_branch_receiver()
+        original = SYNC.git
+        for failure in ("fetch", "upstream-config", "upstream-check", "switch"):
+            with self.subTest(failure=failure):
+                before = self.receiver_snapshot(receiver)
+
+                def fail(repo, *args, **kwargs):
+                    matches = (args[0] == failure or
+                               failure == "upstream-config" and args[:3] ==
+                               ("config", "--local", "branch.codex/task.merge") or
+                               failure == "upstream-check" and args ==
+                               ("rev-parse", "--symbolic-full-name", "codex/task@{upstream}"))
+                    if matches:
+                        raise SYNC.SyncError("Injected " + failure + " failure")
+                    return original(repo, *args, **kwargs)
+
+                with patch.object(SYNC, "git", side_effect=fail), self.assertRaises(SYNC.SyncError):
+                    SYNC.receive(receiver, "codex/task", sha)
+                self.assertEqual(self.receiver_snapshot(receiver), before)
+                self.assertIsNone(SYNC.local_head(receiver, "codex/task"))
+
+    def test_failed_fast_forward_restores_original_branch(self):
+        receiver, sha = self.single_branch_receiver()
+        self.run_git(receiver, "branch", "--no-track", "codex/task", self.baseline)
+        before = self.receiver_snapshot(receiver)
+        original = SYNC.git
+
+        def fail_merge(repo, *args, **kwargs):
+            if args[0] == "merge":
+                raise SYNC.SyncError("Injected fast-forward failure")
+            return original(repo, *args, **kwargs)
+
+        with patch.object(SYNC, "git", side_effect=fail_merge), self.assertRaises(SYNC.SyncError):
+            SYNC.receive(receiver, "codex/task", sha)
+        self.assertEqual(self.receiver_snapshot(receiver), before)
+        self.assertEqual(SYNC.local_head(receiver, "codex/task"), self.baseline)
+
+    def test_completed_fast_forward_still_returns_verified_receipt(self):
+        receiver, sha = self.single_branch_receiver()
+        self.run_git(receiver, "switch", "--create", "codex/task", "--no-track", self.baseline)
+        original = SYNC.git
+
+        def completed_then_timeout(repo, *args, **kwargs):
+            result = original(repo, *args, **kwargs)
+            if args[0] == "merge":
+                raise subprocess.TimeoutExpired("git merge", 60)
+            return result
+
+        with patch.object(SYNC, "git", side_effect=completed_then_timeout):
+            result = SYNC.receive(receiver, "codex/task", sha)
+        self.assertEqual(result["result"], "received")
+        self.assertEqual(result["sha"], sha)
+        self.assertEqual(self.sha(receiver), sha)
+        self.assertFalse(self.run_git(receiver, "status", "--porcelain").stdout)
+        self.assert_task_upstream(receiver, sha)
+
     def test_handoff_requires_exact_approved_files(self):
         self.change(self.local)
         self.change(self.local, "other.txt")
