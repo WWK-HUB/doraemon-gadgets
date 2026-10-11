@@ -380,6 +380,12 @@ public final class RetrievalBagGameTests {
         helper.succeed();
     }
     @GameTest(template = "empty", timeoutTicks = 200) public static void crossDimensionRecallKeepsCowDataAndBinding(GameTestHelper helper) {
+        crossDimensionRecall(helper, new BlockPos(0, 95, 0), 0);
+    }
+    @GameTest(template = "empty", timeoutTicks = 200) public static void crossDimensionRecallWaitsPastOriginalDeadline(GameTestHelper helper) {
+        crossDimensionRecall(helper, new BlockPos(64, 95, 64), 120);
+    }
+    private static void crossDimensionRecall(GameTestHelper helper, BlockPos platform, int readyAfterTick) {
         BlockPos sourcePos = helper.absolutePos(new BlockPos(1, 1, 1));
         helper.getLevel().setBlockAndUpdate(sourcePos.below(), Blocks.STONE.defaultBlockState());
         for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++)
@@ -391,7 +397,6 @@ public final class RetrievalBagGameTests {
         UUID entityId = cow.getUUID(); UUID bagId = UUID.randomUUID();
         helper.assertTrue(RetrievalEntities.bind(player(helper, sourcePos), bagId, cow), "Cow binding failed");
         var nether = helper.getLevel().getServer().getLevel(Level.NETHER);
-        BlockPos platform = new BlockPos(0, 95, 0);
         for (int x = -6; x <= 6; x++) for (int z = -6; z <= 6; z++) {
             nether.setBlockAndUpdate(platform.offset(x, -1, z), Blocks.STONE.defaultBlockState());
             for (int y = 0; y <= 4; y++) nether.setBlockAndUpdate(platform.offset(x, y, z), Blocks.AIR.defaultBlockState());
@@ -408,19 +413,22 @@ public final class RetrievalBagGameTests {
                 helper.getLevel().getServer(), new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND) {
                     @Override public void send(net.minecraft.network.protocol.Packet<?> packet) {}
                 }, destination);
-        destination.setPos(.5, 95, .5);
+        destination.setPos(platform.getX() + .5, platform.getY(), platform.getZ() + .5);
         nether.addNewPlayer(destination);
         var binding = RetrievalBagData.get(helper.getLevel().getServer()).bag(bagId).entities.get(0);
-        helper.runAfterDelay(80, () -> {
-            if (!destinationTicket.entitiesReady()) {
-                nether.removePlayerImmediately(destination, net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
-                destinationTicket.close();
-                helper.assertTrue(false, "Destination entity chunk did not load");
-            }
-            RetrievalEntities.retrieve(destination, bagId, binding);
+        helper.runAtTickTime(199, () -> {
+            nether.removePlayerImmediately(destination, net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+            destinationTicket.close();
+            helper.fail("Destination entity chunk did not load before the test deadline");
         });
-        helper.runAfterDelay(90, () -> {
+        helper.startSequence().thenWaitUntil(() -> {
+            destinationTicket.keepAlive();
+            // The late-readiness case exceeds both the old deadline and ticket expiry.
+            helper.assertTrue(helper.getTick() >= readyAfterTick && destinationTicket.entitiesReady(),
+                    "Waiting for destination entity chunk at tick " + helper.getTick());
+        }).thenExecute(() -> {
             try {
+                RetrievalEntities.retrieve(destination, bagId, binding);
                 Cow moved = nether.getEntity(binding.entityId) instanceof Cow found ? found : null;
                 helper.assertTrue(moved != null && helper.getLevel().getEntity(entityId) == null,
                         "Cross-dimension recall did not replace the source exactly once: hint=" + hint[0]
@@ -432,12 +440,11 @@ public final class RetrievalBagGameTests {
                         && binding.dimension.equals(Level.NETHER.location())
                         && moved.getPersistentData().getUUID(RetrievalBagData.ENTITY_BINDING_ID).equals(binding.id),
                         "Cow data or binding identity was lost");
-                helper.succeed();
             } finally {
                 nether.removePlayerImmediately(destination, net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
                 destinationTicket.close();
             }
-        });
+        }).thenSucceed();
     }
     @GameTest(template = "empty") public static void unifiedSourcesDeduplicateOverlapAndTakeInPriorityOrder(GameTestHelper h) {
         MenuFixture f = menuFixture(h); var saved = RetrievalBagData.get(f.player.server).bag(f.bag);
