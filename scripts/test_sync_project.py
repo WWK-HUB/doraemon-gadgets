@@ -153,9 +153,10 @@ class HandoffTests(unittest.TestCase):
 
     def single_branch_receiver(self):
         receiver = self.root / "single-branch"
-        self.run_git(self.root, "clone", "--single-branch", "--branch", "main",
+        self.run_git(self.root, "clone", "-c", "core.autocrlf=false", "--single-branch", "--branch", "main",
                      str(self.remote), str(receiver))
         self.configure(receiver)
+        self.assertFalse(self.run_git(receiver, "status", "--porcelain=v1", "--untracked-files=all").stdout)
         self.assertEqual(self.run_git(receiver, "config", "--get-all", "remote.origin.fetch").stdout.strip(),
                          b"+refs/heads/main:refs/remotes/origin/main")
         self.change(self.local, body="task content\n")
@@ -203,6 +204,26 @@ class HandoffTests(unittest.TestCase):
         self.run_git(receiver, "config", "branch.codex/task.merge", "refs/heads/main")
         self.assertEqual(self.receive(receiver, "--expected-sha", sha)["sha"], sha)
         self.assert_task_upstream(receiver, sha)
+
+    def test_single_branch_receive_with_global_autocrlf_enabled(self):
+        config = self.root / "global.gitconfig"
+        self.run_git(self.root, "config", "--file", str(config), "core.autocrlf", "true")
+        with patch.dict(os.environ, {"GIT_CONFIG_GLOBAL": str(config)}):
+            receiver, sha = self.single_branch_receiver()
+            self.assertEqual(self.receive(receiver, "--expected-sha", sha)["sha"], sha)
+            self.assert_task_upstream(receiver, sha)
+        self.assertEqual(self.run_git(self.root, "config", "--file", str(config),
+                                      "--get", "core.autocrlf").stdout.strip(), b"true")
+
+    def test_single_branch_receive_with_global_autocrlf_disabled(self):
+        config = self.root / "global.gitconfig"
+        self.run_git(self.root, "config", "--file", str(config), "core.autocrlf", "false")
+        with patch.dict(os.environ, {"GIT_CONFIG_GLOBAL": str(config)}):
+            receiver, sha = self.single_branch_receiver()
+            self.assertEqual(self.receive(receiver, "--expected-sha", sha)["sha"], sha)
+            self.assert_task_upstream(receiver, sha)
+        self.assertEqual(self.run_git(self.root, "config", "--file", str(config),
+                                      "--get", "core.autocrlf").stdout.strip(), b"false")
 
     def test_single_branch_bad_sha_preserves_receiver(self):
         receiver, _ = self.single_branch_receiver()
