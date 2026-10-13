@@ -146,7 +146,7 @@ public final class MomotaroFollowGameTests {
         Cow cow = cow(h, owner, 24); cow.setPos(cow.position().add(0, 0, 8)); cow.setNoGravity(false);
         EntityScale.setLevel(cow, size); ScaleAttributes.apply(cow); cow.refreshDimensions();
         goal(cow, owner);
-        h.runAfterDelay(140, () -> {
+        h.succeedWhen(() -> {
             double distance = cow.distanceTo(owner), stop = MomotaroFollowGoal.stopDistance(cow, owner);
             h.assertTrue(distance < stop + 1.25 && distance > stop - 1.25 && !cow.getBoundingBox().intersects(owner.getBoundingBox()),
                     "Size " + size + " did not follow to its collision-sized ring: distance=" + distance + " stop=" + stop
@@ -156,7 +156,6 @@ public final class MomotaroFollowGameTests {
                             + " ownerGround=" + owner.level().getBlockState(owner.blockPosition().below())
                             + " goals=" + cow.goalSelector.getAvailableGoals().stream().filter(g -> g.isRunning())
                                     .map(g -> g.getGoal().getClass().getSimpleName()).toList());
-            h.succeed();
         });
     }
 
@@ -169,10 +168,13 @@ public final class MomotaroFollowGameTests {
             if (h.getTick() < 25) owner.setPos(owner.position().add(-0.215, 0, 0));
             else if (h.getTick() < 45) { owner.setSprinting(true); owner.setPos(owner.position().add(0, 0, -0.28)); }
         });
-        h.runAfterDelay(90, () -> {
+        h.succeedWhen(() -> {
+            h.assertTrue(h.getTick() >= 45, "The owner must finish walking, sprinting and turning before checking arrival");
             h.assertTrue(cow.distanceTo(owner) < MomotaroFollowGoal.stopDistance(cow, owner) + 1.25,
-                    "Follower cannot catch a walking/sprinting owner after a turn: " + cow.distanceTo(owner));
-            h.succeed();
+                    "Follower cannot catch a walking/sprinting owner after a turn: " + cow.distanceTo(owner)
+                            + " position=" + cow.position() + " owner=" + owner.position()
+                            + " path=" + cow.getNavigation().getPath());
+            h.assertTrue(!cow.getBoundingBox().intersects(owner.getBoundingBox()), "Moving follower overlaps its owner");
         });
     }
 
