@@ -54,11 +54,10 @@ public final class MomotaroFollowGameTests {
         if (mob instanceof net.minecraft.world.entity.ambient.Bat bat) bat.setResting(false);
         h.getLevel().addFreshEntity(mob); MomotaroState.tame(mob, owner); MomotaroFollowGoal follow = goal(mob, owner);
         Object controller = mob.getMoveControl();
-        h.runAfterDelay(180, () -> {
+        h.succeedWhen(() -> {
             h.assertTrue(mob.distanceTo(owner) < 7 && mob.getY() > owner.getY() - 2 && mob.getMoveControl() == controller,
                     "Special flyer failed to follow naturally: " + type + " distance=" + mob.distanceTo(owner) + " position=" + mob.position()
                             + " target=" + mob.getTarget() + " active=" + MomotaroFollowGoal.controlsMovement(mob));
-            h.succeed();
         });
     }
 
@@ -70,12 +69,11 @@ public final class MomotaroFollowGameTests {
         ghast.setPos(owner.position().add(15, 0, 0));
         h.getLevel().addFreshEntity(ghast); MomotaroState.tame(ghast, owner); goal(ghast, owner);
         Object controller = ghast.getMoveControl(), navigation = ghast.getNavigation();
-        h.runAfterDelay(120, () -> {
+        h.succeedWhen(() -> {
             h.assertTrue(ghast.distanceTo(owner) < MomotaroFollowGoal.stopDistance(ghast, owner) + 1.5,
                     "Native flyer failed to approach: " + ghast.distanceTo(owner));
             h.assertTrue(ghast.getY() > owner.getY() - 2 && ghast.getMoveControl() == controller && ghast.getNavigation() == navigation,
                     "Flying follow cannot replace the controller or force a landing");
-            h.succeed();
         });
     }
 
@@ -90,13 +88,13 @@ public final class MomotaroFollowGameTests {
         h.getLevel().addFreshEntity(squid); MomotaroState.tame(squid, owner);
         MomotaroFollowGoal follow = goal(squid, owner);
         Object controller = squid.getMoveControl();
-        h.runAfterDelay(140, () -> {
+        h.startSequence().thenWaitUntil(() -> {
             h.assertTrue(squid.distanceTo(owner) < 7 && squid.isInWaterOrBubble() && squid.getMoveControl() == controller,
                     "Squid must approach by swimming: " + squid.distanceTo(owner) + " position=" + squid.position());
+        }).thenExecute(() -> {
             owner.setPos(owner.position().add(0, 10, 0)); follow.tick();
             h.assertTrue(squid.getNavigation().isDone(), "Aquatic follow cannot create a path to dry land");
-            h.succeed();
-        });
+        }).thenSucceed();
     }
 
     private static Player owner(GameTestHelper h) {
@@ -146,7 +144,7 @@ public final class MomotaroFollowGameTests {
         Cow cow = cow(h, owner, 24); cow.setPos(cow.position().add(0, 0, 8)); cow.setNoGravity(false);
         EntityScale.setLevel(cow, size); ScaleAttributes.apply(cow); cow.refreshDimensions();
         goal(cow, owner);
-        h.runAfterDelay(140, () -> {
+        h.succeedWhen(() -> {
             double distance = cow.distanceTo(owner), stop = MomotaroFollowGoal.stopDistance(cow, owner);
             h.assertTrue(distance < stop + 1.25 && distance > stop - 1.25 && !cow.getBoundingBox().intersects(owner.getBoundingBox()),
                     "Size " + size + " did not follow to its collision-sized ring: distance=" + distance + " stop=" + stop
@@ -156,7 +154,6 @@ public final class MomotaroFollowGameTests {
                             + " ownerGround=" + owner.level().getBlockState(owner.blockPosition().below())
                             + " goals=" + cow.goalSelector.getAvailableGoals().stream().filter(g -> g.isRunning())
                                     .map(g -> g.getGoal().getClass().getSimpleName()).toList());
-            h.succeed();
         });
     }
 
@@ -169,10 +166,17 @@ public final class MomotaroFollowGameTests {
             if (h.getTick() < 25) owner.setPos(owner.position().add(-0.215, 0, 0));
             else if (h.getTick() < 45) { owner.setSprinting(true); owner.setPos(owner.position().add(0, 0, -0.28)); }
         });
-        h.runAfterDelay(90, () -> {
+        h.succeedWhen(() -> {
+            h.assertTrue(h.getTick() >= 45, "The owner must finish walking, sprinting and turning before checking arrival");
             h.assertTrue(cow.distanceTo(owner) < MomotaroFollowGoal.stopDistance(cow, owner) + 1.25,
-                    "Follower cannot catch a walking/sprinting owner after a turn: " + cow.distanceTo(owner));
-            h.succeed();
+                    "Follower cannot catch a walking/sprinting owner after a turn: " + cow.distanceTo(owner)
+                            + " position=" + cow.position() + " owner=" + owner.position()
+                            + " path=" + cow.getNavigation().getPath() + " alive=" + cow.isAlive()
+                            + " ticks=" + cow.tickCount + " entityTicking=" + h.getLevel().isPositionEntityTicking(cow.blockPosition())
+                            + " loaded=" + (h.getLevel().getEntity(cow.getId()) == cow)
+                            + " goals=" + cow.goalSelector.getAvailableGoals().stream().filter(g -> g.isRunning())
+                                    .map(g -> g.getGoal().getClass().getSimpleName()).toList());
+            h.assertTrue(!cow.getBoundingBox().intersects(owner.getBoundingBox()), "Moving follower overlaps its owner");
         });
     }
 
@@ -186,13 +190,12 @@ public final class MomotaroFollowGameTests {
             h.assertTrue(cow.position().distanceTo(previous[0]) < 0.65, "Following cannot teleport or suddenly sprint");
             previous[0] = cow.position();
         });
-        h.runAfterDelay(70, () -> {
+        h.succeedWhen(() -> {
             double distance = cow.distanceTo(owner);
             h.assertTrue(distance < 7 && distance >= 3, "Native AI must approach and stop at a safe distance: " + distance
                     + " position=" + cow.position() + " owner=" + owner.position() + " onGround=" + cow.onGround()
                     + " path=" + cow.getNavigation().getPath());
             h.assertTrue(!cow.getBoundingBox().intersects(owner.getBoundingBox()), "Follower overlaps its owner");
-            h.succeed();
         });
     }
 
