@@ -91,6 +91,30 @@ public final class BagLocator {
         return worn(player) != null;
     }
 
+    /** Explicit opening has a stable slot order; it does not change quick-slot selection. */
+    public static BagSource forOpening(Player player) {
+        if (player == null) return null;
+        BagSource worn = worn(player);
+        if (worn != null) return worn;
+        if (BagData.isBag(player.getMainHandItem())) return BagSource.direct(player.getMainHandItem());
+        if (BagData.isBag(player.getOffhandItem())) return BagSource.direct(player.getOffhandItem());
+        for (ItemStack stack : player.getInventory().items)
+            if (BagData.isBag(stack)) return BagSource.direct(stack);
+        return null;
+    }
+
+    public static int occurrences(Player player, UUID id) {
+        if (id == null) return 0;
+        int count = 0;
+        ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
+        if ((BagData.isBag(chest) && id.equals(BagData.idOrNull(chest))) || id.equals(BagData.installedId(chest))) count++;
+        for (var equipped : GadgetEquipment.accessories(player))
+            if (isBagAccessory(equipped) && id.equals(BagData.idOrNull(equipped.stack()))) count++;
+        for (ItemStack stack : player.getInventory().items) if (BagData.isBag(stack) && id.equals(BagData.idOrNull(stack))) count++;
+        for (ItemStack stack : player.getInventory().offhand) if (BagData.isBag(stack) && id.equals(BagData.idOrNull(stack))) count++;
+        return count;
+    }
+
     public static int carriedCount(Player player) {
         if (player == null) return 0;
         ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);

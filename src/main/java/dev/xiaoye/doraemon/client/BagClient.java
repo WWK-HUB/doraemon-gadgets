@@ -24,6 +24,10 @@ import org.lwjgl.glfw.GLFW;
  */
 @Mod.EventBusSubscriber(modid = DoraemonGadgets.MOD_ID, value = Dist.CLIENT)
 public final class BagClient {
+    public static final net.minecraft.client.KeyMapping OPEN_BAG = new net.minecraft.client.KeyMapping(
+            "key.doraemon_gadgets.open_bag", net.minecraftforge.client.settings.KeyConflictContext.IN_GAME,
+            net.minecraftforge.client.settings.KeyModifier.ALT, com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_B, "key.categories.doraemon_gadgets");
     private static final int TOP_ROW_FIRST = GLFW.GLFW_KEY_1;
     private static final int TOP_ROW_LAST = GLFW.GLFW_KEY_9;
     private static final int INVENTORY_WIDTH = 176;
@@ -31,6 +35,15 @@ public final class BagClient {
     private static final int ENTRY_WIDTH = 64;
     private static final int ENTRY_HEIGHT = 20;
     private static final int ENTRY_GAP = 2;
+
+    @SubscribeEvent public static void tick(net.minecraftforge.event.TickEvent.ClientTickEvent event) {
+        if (event.phase != net.minecraftforge.event.TickEvent.Phase.END) return;
+        Minecraft minecraft = Minecraft.getInstance();
+        boolean clicked = false;
+        while (OPEN_BAG.consumeClick()) clicked = true;
+        if (clicked && minecraft.player != null && minecraft.level != null && minecraft.screen == null
+                && minecraft.isWindowActive()) BagNetwork.openCarriedBag();
+    }
 
     @SubscribeEvent public static void key(InputEvent.Key event) {
         Minecraft minecraft = Minecraft.getInstance();

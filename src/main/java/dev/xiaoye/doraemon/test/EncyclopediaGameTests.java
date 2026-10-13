@@ -39,17 +39,60 @@ import java.util.UUID;
 @PrefixGameTestTemplate(false)
 public final class EncyclopediaGameTests {
     @GameTest(template = "empty")
-    public static void frameworkBookResolvesTheRegisteredCustomItem(GameTestHelper h) {
+    public static void nativeBookOpensWithTheExistingItemAndNoExternalFramework(GameTestHelper h) {
         JsonObject definition = resource("data/doraemon_gadgets/patchouli_books/future_technology_encyclopedia/book.json");
         h.assertTrue(definition.get("dont_generate_book").getAsBoolean()
                         && definition.get("custom_book_item").getAsString().equals(EncyclopediaItem.BOOK.toString()),
                 "Framework must be configured to use our registered custom item");
         ItemStack book = new ItemStack(GadgetRegistry.FUTURE_TECHNOLOGY_ENCYCLOPEDIA.get());
-        ServerPlayer player = player(h);
+        book.setHoverName(net.minecraft.network.chat.Component.literal("Old-world encyclopedia"));
+        book.getOrCreateTag().putString("other_mod:note", "preserved");
+        var saved = book.save(new net.minecraft.nbt.CompoundTag());
+        book = ItemStack.of(saved);
+        var sent = new java.util.concurrent.atomic.AtomicInteger();
+        ServerPlayer player = player(h, sent);
         player.setItemInHand(InteractionHand.MAIN_HAND, book);
         h.assertTrue(book.getItem().use(h.getLevel(), player, InteractionHand.MAIN_HAND).getResult().consumesAction(),
-                "Right-click must send the framework's open-book request");
+                "Right-click must send the native reader's open request");
+        h.assertTrue(dev.xiaoye.doraemon.compat.CompatManager.canOpenEncyclopedia(), "The native book is always available");
+        h.assertTrue(sent.get() == 1, "Reading without Patchouli must actually send one native open-screen packet");
         h.assertTrue(player.getMainHandItem() == book && book.getCount() == 1, "Reading must not consume or replace the item");
+        h.assertTrue(saved.equals(book.save(new net.minecraft.nbt.CompoundTag())), "Opening an old saved book cannot rewrite its ID or NBT");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void nativeFormatterPreservesParagraphsKeybindsAndLinks(GameTestHelper h) {
+        var text = dev.xiaoye.doraemon.encyclopedia.EncyclopediaContent.format(
+                "Title$(br2)$(l:bag#crafting)Recipe$(/l)$(br)$(k:jump)", key -> "Space");
+        h.assertTrue(text.getString().equals("Title\n\nRecipe\nSpace"), "Native paragraphs and configurable key names must remain readable");
+        h.assertTrue(text.getSiblings().stream().anyMatch(c -> c.getStyle().getClickEvent() != null
+                        && c.getStyle().getClickEvent().getValue().equals("bag#crafting")), "The original recipe anchor must remain clickable");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void nativeLoaderReadsAllAssetsWithoutLoadingClientGuiClasses(GameTestHelper h) throws Exception {
+        var root = net.minecraftforge.fml.ModList.get().getModFileById(DoraemonGadgets.MOD_ID).getFile()
+                .findResource("assets", DoraemonGadgets.MOD_ID).getParent().getParent();
+        var pack = new net.minecraftforge.resource.PathPackResources("encyclopedia-test", true, root);
+        try (var manager = new net.minecraft.server.packs.resources.MultiPackResourceManager(
+                net.minecraft.server.packs.PackType.CLIENT_RESOURCES, java.util.List.of(pack))) {
+            var book = dev.xiaoye.doraemon.encyclopedia.EncyclopediaContent.load(manager);
+            int pages = book.entries().values().stream().mapToInt(e -> e.pages().size()).sum();
+            h.assertTrue(book.categories().size() == 7 && book.entries().size() == 19 && pages == 130,
+                    "Native loader lost existing categories, entries or pages");
+            for (String locale : new String[]{"zh_cn", "en_us"}) {
+                JsonObject language = resource("assets/doraemon_gadgets/lang/" + locale + ".json");
+                for (var entry : book.entries().values()) for (var page : entry.pages()) {
+                    if (page.has("text")) {
+                        var text = dev.xiaoye.doraemon.encyclopedia.EncyclopediaContent.format(
+                                language.get(page.get("text").getAsString()).getAsString(), key -> "Space");
+                        h.assertTrue(!text.getString().contains("$("), "Unreadable framework markup in native " + locale + " page");
+                    }
+                }
+            }
+        }
         h.succeed();
     }
 
@@ -90,7 +133,7 @@ public final class EncyclopediaGameTests {
             h.assertTrue(recipes == 1, "Each gadget chapter needs exactly one recipe reference: " + id);
             count++;
         }
-        h.assertTrue(count == 14 && categories.size() == 6, "All fourteen items in all six categories must be documented");
+        h.assertTrue(count == 18 && categories.size() == 7, "All eighteen items in all seven categories must be documented");
         resource(entries + "guide.json");
         h.succeed();
     }
@@ -168,9 +211,16 @@ public final class EncyclopediaGameTests {
     }
 
     private static ServerPlayer player(GameTestHelper h) {
+        return player(h, null);
+    }
+
+    private static ServerPlayer player(GameTestHelper h, java.util.concurrent.atomic.AtomicInteger sent) {
         ServerPlayer player = new ServerPlayer(h.getLevel().getServer(), h.getLevel(), new GameProfile(UUID.randomUUID(), "encyclopedia-test"));
         player.connection = new ServerGamePacketListenerImpl(h.getLevel().getServer(), new Connection(PacketFlow.SERVERBOUND) {
-            @Override public void send(Packet<?> packet) {}
+            @Override public void send(Packet<?> packet) {
+                if (sent != null && packet instanceof net.minecraft.network.protocol.game.ClientboundCustomPayloadPacket payload
+                        && payload.getIdentifier().equals(ResourceLocation.fromNamespaceAndPath(DoraemonGadgets.MOD_ID, "main"))) sent.incrementAndGet();
+            }
         }, player);
         BlockPos pos = h.absolutePos(new BlockPos(1, 2, 1));
         player.setPos(pos.getX() + .5, pos.getY(), pos.getZ() + .5);

@@ -8,6 +8,7 @@
     "TunnelMovementMixin",
     "MomotaroEntityMixin",
     "MomotaroMobControlMixin",
+    "MomotaroNavigationMixin",
     "MomotaroShulkerMixin",
     "MomotaroSaddleInputMixin",
     "MomotaroRavagerMixin",

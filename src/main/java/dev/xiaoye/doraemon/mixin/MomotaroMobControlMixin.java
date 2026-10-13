@@ -18,7 +18,8 @@ public abstract class MomotaroMobControlMixin {
     @Inject(method = "serverAiStep", at = @At("HEAD"))
     private void doraemon$rememberFlightMotion(CallbackInfo ci) {
         Mob mob = (Mob) (Object) this;
-        doraemon$beforeFlightAi = !MomotaroMount.usesNativeRiding(mob) && MomotaroMount.serverRider(mob) != null && MomotaroMount.canFly(mob)
+        doraemon$beforeFlightAi = MomotaroMount.canFly(mob) && ((!MomotaroMount.usesNativeRiding(mob) && MomotaroMount.serverRider(mob) != null)
+                || dev.xiaoye.doraemon.momotaro.MomotaroFollowGoal.controlsMovement(mob))
                 ? mob.getDeltaMovement() : null;
     }
 
@@ -30,7 +31,7 @@ public abstract class MomotaroMobControlMixin {
             // 蝙蝠、幻翼、恶魂等在控制器中另加自主飞行速度，不能累加到骑手输入。
             if (doraemon$beforeFlightAi != null) mob.setDeltaMovement(doraemon$beforeFlightAi);
             MomotaroMount.steer(mob, rider);
-        }
+        } else dev.xiaoye.doraemon.momotaro.MomotaroFollowGoal.afterControls(mob, doraemon$beforeFlightAi);
         doraemon$beforeFlightAi = null;
     }
 }

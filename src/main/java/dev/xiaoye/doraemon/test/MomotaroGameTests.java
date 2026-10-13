@@ -332,7 +332,7 @@ public final class MomotaroGameTests {
     }
 
     @GameTest(batch = "momotaro", template = "door_arena")
-    public static void followUsesFastNavigationAndStayStopsIt(GameTestHelper h) throws ReflectiveOperationException {
+    public static void followUsesBoundedNavigationAndFreeRoamingStopsIt(GameTestHelper h) throws ReflectiveOperationException {
         Player owner = playerWithDumpling(h);
         Cow cow = mob(h, EntityType.COW, 10, 8);
         cow.setNoAi(false);
@@ -346,11 +346,13 @@ public final class MomotaroGameTests {
         follow.tick();
         h.assertTrue(!cow.getNavigation().isDone(), "Following starts a real navigation path");
         cow.getNavigation().tick();
-        h.assertTrue(cow.getMoveControl().getSpeedModifier() >= 2.5D,
-                "Following uses a faster path speed than vanilla wandering");
-        MomotaroState.setStaying(cow, true);
-        new MomotaroStayGoal(cow).start();
-        h.assertTrue(cow.getNavigation().isDone(), "Stay must stop an in-progress follow path");
+        h.assertTrue(cow.getMoveControl().getSpeedModifier() <= 2.0D
+                        && cow.getMoveControl().getSpeedModifier() * cow.getAttributeValue(Attributes.MOVEMENT_SPEED) <= MomotaroFollowGoal.MAX_SPEED,
+                "Following cannot reuse the riding/panic speed or exceed its cap");
+        MomotaroState.setFollowing(cow, false);
+        h.assertTrue(cow.getNavigation().isDone(), "Free roaming immediately clears the follow path");
+        h.assertTrue(cow.goalSelector.getAvailableGoals().stream().noneMatch(g -> g.getGoal() instanceof MomotaroStayGoal),
+                "Free roaming must not install a goal that blocks wandering");
         h.succeed();
     }
 
@@ -372,7 +374,7 @@ public final class MomotaroGameTests {
     }
 
     @GameTest(batch = "momotaro", template = "door_arena")
-    public static void ridingIsForbiddenWhileStayingKeepsAiBlocked(GameTestHelper h) {
+    public static void freeRoamingKeepsRidingAvailable(GameTestHelper h) {
         Player p = playerWithDumpling(h);
         Cow cow = mob(h, EntityType.COW, 8, 8);
         p.interactOn(cow, InteractionHand.MAIN_HAND);

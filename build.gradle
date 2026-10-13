@@ -39,7 +39,7 @@ minecraft {
 }
 dependencies {
     def compatVersions = [cold_sweat:['cold-sweat','VCWBWOkR'], toughasnails:['tough-as-nails','kWVOI0iS'],
-        curios:['curios','IPQlZkz1'], pehkui:['pehkui',providers.gradleProperty('compatPehkuiVersion').getOrElse('SQpqSgAE')], mekanism:['mekanism','uxe1WQp4'], glitchcore:['glitchcore','pYPZ5MNI']]
+        curios:['curios','IPQlZkz1'], jei:['jei','uyTkeINn'], emi:['emi','Axuu9I9R'], pehkui:['pehkui',providers.gradleProperty('compatPehkuiVersion').getOrElse('SQpqSgAE')], mekanism:['mekanism','uxe1WQp4'], glitchcore:['glitchcore','pYPZ5MNI']]
     def compatTestMods = providers.gradleProperty('compatTestMods').getOrElse('').split(',').toList()
     compatVersions.each { id, artifact ->
         def coordinate = "maven.modrinth:${artifact[0]}:${artifact[1]}"

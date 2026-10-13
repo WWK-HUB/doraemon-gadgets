@@ -31,6 +31,62 @@ import java.util.UUID;
 @GameTestHolder(DoraemonGadgets.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class BagGameTests {
+    @GameTest(template = "empty")
+    public static void carriedOpenUsesTheRealMenuAndRejectsMissingOrDuplicateBags(GameTestHelper h) {
+        var player = new net.minecraft.server.level.ServerPlayer(h.getLevel().getServer(), h.getLevel(),
+                new com.mojang.authlib.GameProfile(UUID.randomUUID(), "bag-opening-test"));
+        var connection = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND) {
+                    @Override public void send(net.minecraft.network.protocol.Packet<?> packet) {}
+                    @Override public boolean isConnected() { return true; }
+                };
+        var transport = new io.netty.channel.embedded.EmbeddedChannel(connection);
+        player.connection = new net.minecraft.server.network.ServerGamePacketListenerImpl(h.getLevel().getServer(), connection, player);
+        try {
+        for (int location : new int[]{18, 1, 0, 40, 38}) {
+            player.getInventory().clearContent();
+            ItemStack bag = newBag(); UUID id = BagData.idOrNull(bag);
+            NonNullList<ItemStack> storage = emptyStorage(); storage.set(0, new ItemStack(Items.DIAMOND, 7)); BagData.writeStorage(bag, storage);
+            player.getInventory().setItem(location, bag);
+            BagService.openCarried(player);
+            h.assertTrue(player.containerMenu instanceof BagMenu menu && menu.matches(id), "The real bag menu did not open from slot " + location);
+            var opened = player.containerMenu;
+            BagService.openCarried(player);
+            h.assertTrue(player.containerMenu == opened && storedCount(bag, Items.DIAMOND) == 7, "Repeated open must not replace the menu or its contents");
+            player.closeContainer();
+        }
+        player.getInventory().clearContent(); BagService.openCarried(player);
+        h.assertTrue(player.containerMenu == player.inventoryMenu, "Missing bag cannot open a menu");
+        ItemStack original = newBag(); player.getInventory().items.set(18, original); player.getInventory().items.set(19, original.copy());
+        BagService.openCarried(player);
+        h.assertTrue(player.containerMenu == player.inventoryMenu, "An ambiguous duplicate ID cannot read the wrong bag");
+        BagState.forget(player.getUUID());
+        h.succeed();
+        } finally { transport.finishAndReleaseAll(); }
+    }
+    @GameTest(template = "empty")
+    public static void openingPriorityIsStableAndSeparateFromQuickSlotMemory(GameTestHelper h) {
+        Player player = h.makeMockPlayer();
+        ItemStack backpack = newBag(), hotbar = newBag(), offhand = newBag(), main = newBag(), worn = newBag();
+        player.getInventory().items.set(18, backpack);
+        h.assertTrue(BagLocator.forOpening(player).bag() == backpack, "Backpack bag is reachable");
+        player.getInventory().items.set(1, hotbar);
+        h.assertTrue(BagLocator.forOpening(player).bag() == hotbar, "Hotbar outranks backpack");
+        player.setItemInHand(InteractionHand.OFF_HAND, offhand);
+        h.assertTrue(BagLocator.forOpening(player).bag() == offhand, "Held offhand outranks hotbar");
+        player.setItemInHand(InteractionHand.MAIN_HAND, main);
+        h.assertTrue(BagLocator.forOpening(player).bag() == main, "Main hand has stable priority over offhand");
+        player.setItemSlot(EquipmentSlot.CHEST, worn);
+        BagState.opened(player.getUUID(), BagData.idOrNull(backpack));
+        h.assertTrue(BagLocator.forOpening(player).bag() == worn, "Opening uses worn bag, not the remembered quick-slot bag");
+        h.assertTrue(BagLocator.select(player).equals(BagData.idOrNull(backpack)), "Existing quick-slot selection must remain unchanged");
+        player.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+        player.getInventory().items.set(2, hotbar.copy());
+        h.assertTrue(BagLocator.occurrences(player, BagData.idOrNull(hotbar)) == 2, "Duplicate bag identities must be detectable");
+        BagState.forget(player.getUUID());
+        h.succeed();
+    }
     private static final Item RING = GadgetRegistry.THROUGH_RING.get();
     private static final Item BAG = GadgetRegistry.BAG.get();
     private static final int SIZE = BagTuning.STORAGE_SIZE;

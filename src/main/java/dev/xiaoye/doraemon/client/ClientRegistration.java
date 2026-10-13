@@ -21,6 +21,9 @@ import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 
 @Mod.EventBusSubscriber(modid = DoraemonGadgets.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class ClientRegistration {
+    @SubscribeEvent public static void keys(net.minecraftforge.client.event.RegisterKeyMappingsEvent event) {
+        event.register(BagClient.OPEN_BAG);
+    }
     @SubscribeEvent public static void models(ModelEvent.RegisterAdditional event) {
         event.register(dev.xiaoye.doraemon.client.aircannon.AirCannonClient.BODY);
         event.register(dev.xiaoye.doraemon.client.ring.RingRenderer.MODEL);

@@ -15,14 +15,14 @@ import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/** 桃太郎系统的事件接线：骑乘/停留切换、敌对生物保护主人、驯服同步与 AI 挂载。 */
+/** 桃太郎系统的事件接线：骑乘/跟随切换、敌对生物保护主人、驯服同步与 AI 挂载。 */
 @Mod.EventBusSubscriber(modid = DoraemonGadgets.MOD_ID)
 public final class MomotaroEvents {
     /**
      * 交互优先级：手上有任何物品 → 交给物品自身逻辑（饭团喂食/投掷、大小灯等）；
-     * 空手主手右键已驯服的自己的伙伴 → Shift 切换跟随/停留，普通右键骑乘。
+     * 双手空手右键已驯服的自己的伙伴 → Shift 切换跟随/自由活动，普通右键骑乘。
      * 例外——村民/流浪商人保留原版交易：普通右键=交易，Shift+空手=骑乘，
-     * Shift+手持饭团=切换跟随/停留（手持饭团普通右键仍是喂食问候）。
+     * Shift+手持饭团=切换跟随/自由活动（手持饭团普通右键仍是喂食问候）。
      */
     @SubscribeEvent
     public static void onEntityInteract(PlayerInteractEvent.EntityInteract event) {
@@ -30,6 +30,8 @@ public final class MomotaroEvents {
         Player player = event.getEntity();
         var target = event.getTarget();
         if (!MomotaroState.isTamed(target) || !MomotaroState.isOwner(target, player)) return;
+        if (!player.isAlive() || player.isSpectator() || !target.isAlive()
+                || player.distanceToSqr(target) > Math.pow(player.getAttributeValue(net.minecraftforge.common.ForgeMod.ENTITY_REACH.get()) + target.getBbWidth(), 2)) return;
         boolean tradeCapable = target instanceof net.minecraft.world.entity.npc.Villager
                 || target instanceof net.minecraft.world.entity.npc.WanderingTrader;
         boolean holdingDumpling = event.getItemStack().is(dev.xiaoye.doraemon.registry.GadgetRegistry.MOMOTARO_DUMPLING.get());
@@ -38,16 +40,17 @@ public final class MomotaroEvents {
             if (!holdingDumpling && !event.getItemStack().isEmpty()) return;   // 手持其他物品：物品逻辑
         } else {
             if (!event.getItemStack().isEmpty()) return;   // 手持物品：物品逻辑
+            if (player.isShiftKeyDown() && !player.getOffhandItem().isEmpty()) return;
         }
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);
         if (event.getLevel().isClientSide()) return;
         boolean toggle = tradeCapable ? holdingDumpling : player.isShiftKeyDown();
         if (toggle) {
-            boolean staying = MomotaroState.toggleStaying(target);
-            player.displayClientMessage(Component.translatable(staying
-                    ? "message.doraemon_gadgets.momotaro.stay"
-                    : "message.doraemon_gadgets.momotaro.follow"), true);
+            boolean following = MomotaroState.toggleFollowing(target);
+            player.displayClientMessage(Component.translatable(following
+                    ? "message.doraemon_gadgets.momotaro.follow"
+                    : "message.doraemon_gadgets.momotaro.free"), true);
         } else {
             MomotaroMount.tryMount(player, target);
         }
@@ -62,7 +65,7 @@ public final class MomotaroEvents {
         if (targetIsOwner || !MomotaroMount.usesNativeRiding(mob) && MomotaroMount.serverRider(mob) != null) event.setNewTarget(null);
     }
 
-    /** 驯服状态跟随实体加载/跨维度恢复，跟随与停留目标在这里重新挂载。 */
+    /** 驯服状态跟随实体加载/跨维度恢复，骑乘与跟随目标在这里重新挂载。 */
     @SubscribeEvent
     public static void onEntityJoin(EntityJoinLevelEvent event) {
         if (event.getLevel().isClientSide || !(event.getEntity() instanceof Mob mob)) return;

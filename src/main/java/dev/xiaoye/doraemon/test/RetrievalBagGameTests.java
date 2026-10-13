@@ -439,7 +439,10 @@ public final class RetrievalBagGameTests {
                 helper.assertTrue(moved.getHealth() == 9 && moved.isNoAi() && moved.getCustomName().getString().equals("旺财")
                         && binding.dimension.equals(Level.NETHER.location())
                         && moved.getPersistentData().getUUID(RetrievalBagData.ENTITY_BINDING_ID).equals(binding.id),
-                        "Cow data or binding identity was lost");
+                        "Cow data or binding identity was lost: health=" + moved.getHealth()
+                                + " noAI=" + moved.isNoAi() + " name=" + moved.getCustomName()
+                                + " dimension=" + binding.dimension + " savedId="
+                                + moved.getPersistentData().getUUID(RetrievalBagData.ENTITY_BINDING_ID) + " expectedId=" + binding.id);
             } finally {
                 nether.removePlayerImmediately(destination, net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
                 destinationTicket.close();
