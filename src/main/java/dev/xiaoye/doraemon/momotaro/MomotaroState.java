@@ -21,6 +21,7 @@ public final class MomotaroState {
     private static final String TAMED_KEY = "Tamed";
     private static final String OWNER_KEY = "Owner";
     private static final String STAYING_KEY = "Staying";
+    private static final String FOLLOWING_KEY = "Following";
     private static final String RIDE_SPEED_KEY = "RideSpeed";
     /** 客户端由 {@code ClientMomotaroState} 注入的 entity id -> 主人 UUID 查询。 */
     private static volatile IntFunction<UUID> clientLookup = id -> null;
@@ -32,7 +33,7 @@ public final class MomotaroState {
     public static boolean isTamed(Entity entity) {
         if (!(entity instanceof LivingEntity)) return false;
         if (entity.level().isClientSide) return clientLookup.apply(entity.getId()) != null;
-        return data(entity).getBoolean(TAMED_KEY);
+        return entity.getPersistentData().contains(DATA_KEY) && data(entity).getBoolean(TAMED_KEY);
     }
 
     public static UUID ownerUuid(Entity entity) {
@@ -46,18 +47,36 @@ public final class MomotaroState {
         return player != null && player.getUUID().equals(ownerUuid(entity));
     }
 
-    /** 呆在原地：为 true 时停留目标保持占据移动 AI，不再跟随主人。 */
+    /** Legacy API: Staying now maps to free roaming; the old NBT key is retained for migration. */
     public static boolean isStaying(Entity entity) {
         if (entity == null) return false;
         if (entity.level().isClientSide) return false;
-        return data(entity).getBoolean(STAYING_KEY);
+        return !isFollowing(entity);
+    }
+
+    public static boolean isFollowing(Entity entity) {
+        if (entity == null || entity.level().isClientSide) return false;
+        CompoundTag tag = data(entity);
+        return tag.contains(FOLLOWING_KEY) ? tag.getBoolean(FOLLOWING_KEY) : !tag.getBoolean(STAYING_KEY);
+    }
+
+    public static void setFollowing(Entity entity, boolean following) {
+        if (entity.level().isClientSide) return;
+        CompoundTag tag = data(entity);
+        tag.putBoolean(FOLLOWING_KEY, following);
+        tag.putBoolean(STAYING_KEY, !following);
+        entity.getPersistentData().put(DATA_KEY, tag);
+        if (entity instanceof Mob mob) MomotaroFollowGoal.modeChanged(mob);
+    }
+
+    public static boolean toggleFollowing(Entity entity) {
+        boolean next = !isFollowing(entity);
+        setFollowing(entity, next);
+        return next;
     }
 
     public static void setStaying(Entity entity, boolean staying) {
-        CompoundTag root = entity.getPersistentData();
-        CompoundTag tag = root.getCompound(DATA_KEY);
-        tag.putBoolean(STAYING_KEY, staying);
-        root.put(DATA_KEY, tag);
+        setFollowing(entity, !staying);
     }
 
     public static boolean toggleStaying(Entity entity) {
@@ -87,6 +106,7 @@ public final class MomotaroState {
         tag.putBoolean(TAMED_KEY, true);
         tag.putUUID(OWNER_KEY, owner.getUUID());
         tag.putBoolean(STAYING_KEY, false);
+        tag.putBoolean(FOLLOWING_KEY, true);
         root.put(DATA_KEY, tag);
         clearHostility(target);
         if (target instanceof Mob mob) MomotaroAi.attachGoals(mob);

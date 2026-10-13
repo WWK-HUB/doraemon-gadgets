@@ -14,7 +14,7 @@ import net.minecraft.world.level.Level;
 
 import java.util.List;
 
-/** The framework owns navigation, resource loading and the player's reading history. */
+/** Stable item ID; the native reader uses the existing structured book resources. */
 public final class EncyclopediaItem extends Item {
     public static final ResourceLocation BOOK = ResourceLocation.fromNamespaceAndPath(
             DoraemonGadgets.MOD_ID, "future_technology_encyclopedia");
@@ -25,9 +25,7 @@ public final class EncyclopediaItem extends Item {
 
     @Override public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         if (player instanceof ServerPlayer server) {
-            if (dev.xiaoye.doraemon.compat.CompatManager.canOpenEncyclopedia())
-                dev.xiaoye.doraemon.compat.adapter.PatchouliAdapter.open(server);
-            else server.displayClientMessage(Component.translatable("message.doraemon_gadgets.encyclopedia.optional_dependency"), true);
+            dev.xiaoye.doraemon.network.EncyclopediaNetwork.open(server);
         }
         return InteractionResultHolder.sidedSuccess(player.getItemInHand(hand), level.isClientSide);
     }

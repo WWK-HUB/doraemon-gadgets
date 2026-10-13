@@ -83,6 +83,10 @@ public final class GadgetRegistry {
     public static final RegistryObject<AdaptationLightItem> ADAPTATION_LIGHT = ITEMS.register("adaptation_light", AdaptationLightItem::new);
     public static final RegistryObject<MomotaroDumplingItem> MOMOTARO_DUMPLING = ITEMS.register("momotaro_dumpling", MomotaroDumplingItem::new);
     public static final RegistryObject<GravityPaintItem> GRAVITY_PAINT = ITEMS.register("gravity_paint", GravityPaintItem::new);
+    public static final RegistryObject<dev.xiaoye.doraemon.equipment.DoraemonArmorItem> DORAEMON_HOOD = ITEMS.register("doraemon_hood", () -> new dev.xiaoye.doraemon.equipment.DoraemonArmorItem(net.minecraft.world.item.ArmorItem.Type.HELMET));
+    public static final RegistryObject<dev.xiaoye.doraemon.equipment.DoraemonArmorItem> DORAEMON_CHESTPLATE = ITEMS.register("doraemon_chestplate", () -> new dev.xiaoye.doraemon.equipment.DoraemonArmorItem(net.minecraft.world.item.ArmorItem.Type.CHESTPLATE));
+    public static final RegistryObject<dev.xiaoye.doraemon.equipment.DoraemonArmorItem> DORAEMON_LEGGINGS = ITEMS.register("doraemon_leggings", () -> new dev.xiaoye.doraemon.equipment.DoraemonArmorItem(net.minecraft.world.item.ArmorItem.Type.LEGGINGS));
+    public static final RegistryObject<dev.xiaoye.doraemon.equipment.DoraemonArmorItem> DORAEMON_BOOTS = ITEMS.register("doraemon_boots", () -> new dev.xiaoye.doraemon.equipment.DoraemonArmorItem(net.minecraft.world.item.ArmorItem.Type.BOOTS));
     public static final RegistryObject<EntityType<MomotaroDumplingProjectile>> MOMOTARO_PROJECTILE = WORLD_ENTITIES.register("momotaro_dumpling", () ->
             EntityType.Builder.<MomotaroDumplingProjectile>of(MomotaroDumplingProjectile::new, MobCategory.MISC)
                     .sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(10).build("doraemon_gadgets:momotaro_dumpling"));
@@ -99,7 +103,7 @@ public final class GadgetRegistry {
     public static final RegistryObject<CreativeModeTab> GADGET_TAB = TABS.register("gadgets", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.doraemon_gadgets"))
             .icon(() -> TAKE_COPTER.get().getDefaultInstance())
-            .displayItems((parameters, output) -> { output.accept(TAKE_COPTER.get()); output.accept(ANYWHERE_DOOR.get()); output.accept(THROUGH_RING.get()); output.accept(BAG.get()); output.accept(RETRIEVAL_BAG.get()); output.accept(AIR_CANNON.get()); output.accept(ORCHESTRA.get()); output.accept(ENLARGING_LIGHT.get()); output.accept(SHRINKING_LIGHT.get()); output.accept(STONE_HAT.get()); output.accept(ADAPTATION_LIGHT.get()); output.accept(MOMOTARO_DUMPLING.get()); output.accept(GRAVITY_PAINT.get()); output.accept(FUTURE_TECHNOLOGY_CORE.get()); output.accept(FUTURE_TECHNOLOGY_ENCYCLOPEDIA.get()); }).build());
+            .displayItems((parameters, output) -> { output.accept(TAKE_COPTER.get()); output.accept(ANYWHERE_DOOR.get()); output.accept(THROUGH_RING.get()); output.accept(BAG.get()); output.accept(RETRIEVAL_BAG.get()); output.accept(AIR_CANNON.get()); output.accept(ORCHESTRA.get()); output.accept(ENLARGING_LIGHT.get()); output.accept(SHRINKING_LIGHT.get()); output.accept(STONE_HAT.get()); output.accept(ADAPTATION_LIGHT.get()); output.accept(MOMOTARO_DUMPLING.get()); output.accept(GRAVITY_PAINT.get()); output.accept(FUTURE_TECHNOLOGY_CORE.get()); output.accept(FUTURE_TECHNOLOGY_ENCYCLOPEDIA.get()); output.accept(DORAEMON_HOOD.get()); output.accept(DORAEMON_CHESTPLATE.get()); output.accept(DORAEMON_LEGGINGS.get()); output.accept(DORAEMON_BOOTS.get()); }).build());
 
     public static void register(IEventBus bus) {
         BLOCKS.register(bus);

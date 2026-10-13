@@ -14,21 +14,20 @@ import net.minecraft.world.entity.ai.goal.WrappedGoal;
  * 骑乘控制优先于原版优先级 0 的浮水目标，避免马的挣脱、恐慌等目标夺取控制；
  * 跟随 1 与骑乘互斥（骑乘时不跟随、不骑乘时不控制），
  * 两者都必须压过生物自身的移动目标（鱼类游动、恶魂随机飞行等多在 2~8 级），
- * 否则部分生物驯服后不会跟随；停留 2 在未跟随/未骑乘时压制游荡。
+ * 否则部分生物驯服后不会跟随；自由活动时不占据移动目标，原版 AI 继续运行。
  * 挂载时同时按该生物自己的 Goal 计算骑乘速度倍率（取逃跑/攻击等较大速度）。
  */
 public final class MomotaroAi {
     private static final int RIDE_CONTROL_PRIORITY = -1;
     private static final int FOLLOW_PRIORITY = 1;
-    private static final int STAY_PRIORITY = 2;
 
     /** 驯服成功与实体重新加载（含跨维度）时调用；幂等，不会重复添加。 */
     public static void attachGoals(Mob mob) {
         boolean hasRide = hasGoal(mob, MomotaroRideControlGoal.class);
-        boolean hasStay = hasGoal(mob, MomotaroStayGoal.class);
         boolean hasFollow = hasGoal(mob, MomotaroFollowGoal.class);
         if (!hasRide) mob.goalSelector.addGoal(RIDE_CONTROL_PRIORITY, new MomotaroRideControlGoal(mob));
-        if (!hasStay) mob.goalSelector.addGoal(STAY_PRIORITY, new MomotaroStayGoal(mob));
+        for (var wrapped : mob.goalSelector.getAvailableGoals().stream().toList())
+            if (wrapped.getGoal() instanceof MomotaroStayGoal) mob.goalSelector.removeGoal(wrapped.getGoal());
         if (!hasFollow) mob.goalSelector.addGoal(FOLLOW_PRIORITY, new MomotaroFollowGoal(mob));
         MomotaroState.setRideSpeedMultiplier(mob, rideSpeedMultiplier(mob));
     }

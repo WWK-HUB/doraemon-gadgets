@@ -21,6 +21,8 @@ public final class BagNetwork {
                 .encoder(QuickSlot::encode).decoder(QuickSlot::decode).consumerMainThread(QuickSlot::handle).add();
         shared.messageBuilder(OpenWornBag.class, 8, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(OpenWornBag::encode).decoder(OpenWornBag::decode).consumerMainThread(OpenWornBag::handle).add();
+        shared.messageBuilder(OpenCarriedBag.class, 24, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(OpenCarriedBag::encode).decoder(OpenCarriedBag::decode).consumerMainThread(OpenCarriedBag::handle).add();
     }
 
     public static void quickSlot(int slot) {
@@ -29,6 +31,17 @@ public final class BagNetwork {
 
     public static void openWornBag() {
         channel.sendToServer(new OpenWornBag());
+    }
+
+    public static void openCarriedBag() { channel.sendToServer(new OpenCarriedBag()); }
+
+    public record OpenCarriedBag() {
+        static void encode(OpenCarriedBag packet, FriendlyByteBuf buffer) {}
+        static OpenCarriedBag decode(FriendlyByteBuf buffer) { return new OpenCarriedBag(); }
+        static void handle(OpenCarriedBag packet, Supplier<NetworkEvent.Context> context) {
+            ServerPlayer player = context.get().getSender();
+            if (player != null) BagService.openCarried(player);
+        }
     }
 
     public record QuickSlot(int slot) {

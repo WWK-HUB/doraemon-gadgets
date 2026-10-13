@@ -20,7 +20,6 @@ public final class CompatManager {
     public record Status(String version, String state, String detail) {}
     private static final Map<String, Status> STATUS = new LinkedHashMap<>();
     private static EquipmentCompatAdapter equipment;
-    private static boolean patchouli;
     private static boolean initialized;
 
     public static void setup(FMLCommonSetupEvent event) { event.enqueueWork(CompatManager::initialize); }
@@ -30,7 +29,7 @@ public final class CompatManager {
         environment("cold_sweat", "[2.4.3.2]", CompatConfig.COLD_SWEAT.get(), "ColdSweatAdapter");
         environment("toughasnails", "[9.2.0.171]", CompatConfig.TOUGH_AS_NAILS.get(), "ToughAsNailsAdapter");
         equipment = load("curios", "[5.14.1+1.20.1]", CompatConfig.CURIOS.get(), "CuriosAdapter", EquipmentCompatAdapter.class, EquipmentCompatAdapter::initialize);
-        patchouli = load("patchouli", "[1.20.1-85-FORGE]", true, "PatchouliAdapter", Object.class, value -> {}) != null;
+        load("patchouli", "[1.20.1-85-FORGE]", true, "PatchouliAdapter", Object.class, value -> {});
         note("pehkui", "PENDING", "3.8.2 and 3.7.12 fail Forge 47.4.10 development bootstrap in upstream ScreenHandlerMixin; no scale adapter enabled.");
         note("mekanism", "PENDING", "10.4 radiation API has no contextual entity shielding hook; dose data is preserved.");
         note("accessories", "UNSUPPORTED", "Native Accessories API is not enabled; use verified Curios 5.14.1 on Forge 1.20.1. Only one equipment adapter is initialized.");
@@ -78,6 +77,6 @@ public final class CompatManager {
                 && (slot.stack().is(HeadAttachments.Type.TAKE_COPTER.item())
                 || HeadAttachments.has(slot.stack(), HeadAttachments.Type.TAKE_COPTER)));
     }
-    public static boolean canOpenEncyclopedia() { return patchouli; }
+    public static boolean canOpenEncyclopedia() { return true; }
     private CompatManager() {}
 }

@@ -49,6 +49,19 @@ public final class BagService {
         open(player, id);
     }
 
+    public static void openCarried(ServerPlayer player) {
+        if (!player.isAlive() || player.isSpectator() || player.hasDisconnected()
+                || player.containerMenu != player.inventoryMenu) return;
+        BagSource source = BagLocator.forOpening(player);
+        if (source == null) { tell(player, "not_carried"); return; }
+        ItemStack bag = source.bag();
+        if (bag.getCount() != 1) return;
+        UUID id = BagData.ensureId(bag);
+        source.commit(bag);
+        if (BagLocator.occurrences(player, id) != 1) { tell(player, "ambiguous_id"); return; }
+        open(player, id);
+    }
+
     private static void open(ServerPlayer player, UUID bagId) {
         if (bagId == null || !player.isAlive() || player.isSpectator() || player.hasDisconnected()) return;
         if (BagLocator.find(player, bagId) == null) {

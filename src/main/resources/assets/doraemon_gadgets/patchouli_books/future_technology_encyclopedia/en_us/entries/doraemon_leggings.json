@@ -1,0 +1,50 @@
+{
+  "name": "item.doraemon_gadgets.doraemon_leggings",
+  "category": "doraemon_gadgets:outfit",
+  "icon": "doraemon_gadgets:doraemon_leggings",
+  "sortnum": 2,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "doraemon_gadgets:doraemon_leggings",
+      "title": "item.doraemon_gadgets.doraemon_leggings",
+      "text": "encyclopedia.doraemon_gadgets.entry.doraemon_leggings.intro",
+      "anchor": "overview"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "encyclopedia.doraemon_gadgets.title.toc",
+      "text": "encyclopedia.doraemon_gadgets.entry.doraemon_leggings.toc",
+      "anchor": "contents"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "encyclopedia.doraemon_gadgets.outfit.properties",
+      "text": "encyclopedia.doraemon_gadgets.entry.doraemon_leggings.use",
+      "anchor": "use_1"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "doraemon_gadgets:doraemon_leggings",
+      "text": "encyclopedia.doraemon_gadgets.outfit.recipe",
+      "anchor": "crafting"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "encyclopedia.doraemon_gadgets.title.tips",
+      "text": "encyclopedia.doraemon_gadgets.outfit.tips",
+      "anchor": "tips"
+    },
+    {
+      "type": "patchouli:relations",
+      "title": "encyclopedia.doraemon_gadgets.title.related",
+      "entries": [
+        "doraemon_gadgets:doraemon_hood",
+        "doraemon_gadgets:doraemon_chestplate",
+        "doraemon_gadgets:doraemon_boots"
+      ],
+      "anchor": "related"
+    }
+  ]
+}

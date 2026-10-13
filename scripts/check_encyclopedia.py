@@ -23,11 +23,12 @@ def check():
                   for p in (folder / "categories").rglob("*.json")}
     entries = {"doraemon_gadgets:" + p.relative_to(folder / "entries").with_suffix("").as_posix(): read(p)
                for p in (folder / "entries").rglob("*.json")}
-    required = {p.stem for p in (DATA / "recipes").glob("*.json")} - {BOOK}
-    assert len(required) == 14
+    required = {p.stem for p in (DATA / "recipes").glob("*.json")
+                if read(p)["type"] == "minecraft:crafting_shaped"} - {BOOK}
+    assert len(required) == 18
     assert {"doraemon_gadgets:" + name for name in required} <= entries.keys()
     assert "doraemon_gadgets:guide" in entries
-    assert {"doraemon_gadgets:" + name for name in ("basics", "mobility", "storage", "environment", "creatures", "support")} <= categories.keys()
+    assert {"doraemon_gadgets:" + name for name in ("basics", "mobility", "storage", "environment", "creatures", "support", "outfit")} <= categories.keys()
     languages = {loc: read(ASSETS / "lang" / f"{loc}.json") for loc in ("zh_cn", "en_us")}
 
     def text(key):
