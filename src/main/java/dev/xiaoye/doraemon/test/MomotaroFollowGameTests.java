@@ -171,7 +171,11 @@ public final class MomotaroFollowGameTests {
             h.assertTrue(cow.distanceTo(owner) < MomotaroFollowGoal.stopDistance(cow, owner) + 1.25,
                     "Follower cannot catch a walking/sprinting owner after a turn: " + cow.distanceTo(owner)
                             + " position=" + cow.position() + " owner=" + owner.position()
-                            + " path=" + cow.getNavigation().getPath());
+                            + " path=" + cow.getNavigation().getPath() + " alive=" + cow.isAlive()
+                            + " ticks=" + cow.tickCount + " entityTicking=" + h.getLevel().isPositionEntityTicking(cow.blockPosition())
+                            + " loaded=" + (h.getLevel().getEntity(cow.getId()) == cow)
+                            + " goals=" + cow.goalSelector.getAvailableGoals().stream().filter(g -> g.isRunning())
+                                    .map(g -> g.getGoal().getClass().getSimpleName()).toList());
             h.assertTrue(!cow.getBoundingBox().intersects(owner.getBoundingBox()), "Moving follower overlaps its owner");
         });
     }
