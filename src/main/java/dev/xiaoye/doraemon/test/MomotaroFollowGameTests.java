@@ -151,7 +151,11 @@ public final class MomotaroFollowGameTests {
             h.assertTrue(distance < stop + 1.25 && distance > stop - 1.25 && !cow.getBoundingBox().intersects(owner.getBoundingBox()),
                     "Size " + size + " did not follow to its collision-sized ring: distance=" + distance + " stop=" + stop
                             + " position=" + cow.position() + " owner=" + owner.position() + " width=" + cow.getBbWidth()
-                            + " onGround=" + cow.onGround() + " path=" + cow.getNavigation().getPath());
+                            + " onGround=" + cow.onGround() + " path=" + cow.getNavigation().getPath()
+                            + " ground=" + cow.level().getBlockState(cow.blockPosition().below())
+                            + " ownerGround=" + owner.level().getBlockState(owner.blockPosition().below())
+                            + " goals=" + cow.goalSelector.getAvailableGoals().stream().filter(g -> g.isRunning())
+                                    .map(g -> g.getGoal().getClass().getSimpleName()).toList());
             h.succeed();
         });
     }
