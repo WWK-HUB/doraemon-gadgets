@@ -16,13 +16,18 @@ import net.minecraftforge.network.simple.SimpleChannel;
 import java.util.function.Supplier;
 
 public final class GadgetNetwork {
-    private static final String VERSION = "20";
+    private static final String VERSION = "27";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             ResourceLocation.fromNamespaceAndPath(DoraemonGadgets.MOD_ID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
     public static void register() {
         CHANNEL.messageBuilder(AirCannonShot.class, 9, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(AirCannonShot::encode).decoder(AirCannonShot::decode).consumerMainThread(AirCannonShot::handle).add();
+        CHANNEL.messageBuilder(ShockGunShot.class, 26, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(ShockGunShot::encode).decoder(ShockGunShot::decode).consumerMainThread(ShockGunShot::handle).add();
         RingNetwork.register(CHANNEL);
+        PortalNetwork.register(CHANNEL);
+        TimeClothNetwork.register(CHANNEL);
+        MantleNetwork.register(CHANNEL);
         CHANNEL.messageBuilder(TunnelTravel.class, 4, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(TunnelTravel::encode).decoder(TunnelTravel::decode).consumerMainThread(TunnelTravel::handle).add();
         DoorNetwork.register(CHANNEL);
@@ -96,6 +101,28 @@ public final class GadgetNetwork {
         }
         static void handle(AirCannonShot packet, Supplier<NetworkEvent.Context> context) {
             DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> dev.xiaoye.doraemon.client.aircannon.AirCannonClient.receive(packet));
+        }
+    }
+    public static void shockGunShot(net.minecraft.world.entity.player.Player player, net.minecraft.world.phys.Vec3 from, net.minecraft.world.phys.Vec3 to, boolean applied) {
+        CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> player),
+                new ShockGunShot(player.getId(), player.level().dimension().location(), from, to, applied));
+    }
+    public record ShockGunShot(int shooterId, ResourceLocation dimension, net.minecraft.world.phys.Vec3 from, net.minecraft.world.phys.Vec3 to, boolean applied) {
+        static void encode(ShockGunShot packet, FriendlyByteBuf buf) {
+            buf.writeVarInt(packet.shooterId);
+            buf.writeResourceLocation(packet.dimension);
+            buf.writeDouble(packet.from.x); buf.writeDouble(packet.from.y); buf.writeDouble(packet.from.z);
+            buf.writeDouble(packet.to.x); buf.writeDouble(packet.to.y); buf.writeDouble(packet.to.z);
+            buf.writeBoolean(packet.applied);
+        }
+        static ShockGunShot decode(FriendlyByteBuf buf) {
+            return new ShockGunShot(buf.readVarInt(), buf.readResourceLocation(),
+                    new net.minecraft.world.phys.Vec3(buf.readDouble(), buf.readDouble(), buf.readDouble()),
+                    new net.minecraft.world.phys.Vec3(buf.readDouble(), buf.readDouble(), buf.readDouble()),
+                    buf.readBoolean());
+        }
+        static void handle(ShockGunShot packet, Supplier<NetworkEvent.Context> context) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> dev.xiaoye.doraemon.client.shockgun.ShockGunClient.receive(packet));
         }
     }
     private GadgetNetwork() {}

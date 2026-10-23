@@ -22,6 +22,8 @@ public final class DoorChunks implements AutoCloseable {
             }
     }
     public boolean ready() { return chunks.stream().allMatch(p->level.getChunkSource().getChunkNow(p.x,p.z)!=null&&level.areEntitiesLoaded(p.toLong())); }
+    /** Long-lived observation leases must renew the same expiring operation tickets. */
+    public void refresh() {chunks.forEach(p->level.getChunkSource().addRegionTicket(TYPE,p,2,key));}
     @Override public void close() { chunks.forEach(p->level.getChunkSource().removeRegionTicket(TYPE,p,2,key)); }
     public static void loadForCleanup(ServerLevel l,BlockPos p) {
         // Cleanup only needs blocks, not entities. Ticket expires even if a mod callback throws.

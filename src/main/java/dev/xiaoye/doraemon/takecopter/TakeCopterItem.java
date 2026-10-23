@@ -15,7 +15,7 @@ import java.util.List;
 
 /** One item: place it, wear it or store this exact stack on a helmet. No armor stats. */
 public final class TakeCopterItem extends BlockItem {
-    public TakeCopterItem(Block block) { super(block, new Properties().stacksTo(1)); }
+    public TakeCopterItem(Block block) { super(block, new Properties().durability(dev.xiaoye.doraemon.equipment.GadgetDurability.COPTER_DURABILITY)); }
 
     @Override public EquipmentSlot getEquipmentSlot(ItemStack stack) { return EquipmentSlot.HEAD; }
     @Override public boolean canEquip(ItemStack stack, EquipmentSlot slot, Entity entity) { return slot == EquipmentSlot.HEAD; }

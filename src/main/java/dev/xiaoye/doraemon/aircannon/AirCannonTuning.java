@@ -17,7 +17,9 @@ public final class AirCannonTuning {
     public static final double AIR_PROJECTILE_SPEED = 2.5;
     public static final double AIR_PROJECTILE_MAX_DISTANCE = 32;
     public static final int AIR_PROJECTILE_LIFE_TIME = 20;
-    public static final float AIR_PROJECTILE_WIDTH = 0.25F;
+    // Collision and rendering share the outer wave radius so visible edge hits count.
+    public static final float AIR_PROJECTILE_RADIUS = 0.20F;
+    public static final float AIR_PROJECTILE_WIDTH = AIR_PROJECTILE_RADIUS * 2;
     public static final int RECOIL_TICKS = 6;
     public static final double MUZZLE_FORWARD = 0.75;
     public static final double MUZZLE_SIDE = 0.32;

@@ -13,7 +13,7 @@ import java.util.List;
 
 /** Enlarging light: one short pulse per right click, one size step per pulse, 8x at most. */
 public final class EnlargingLightItem extends Item {
-    public EnlargingLightItem() { super(new Item.Properties().stacksTo(1)); }
+    public EnlargingLightItem() { super(new Item.Properties().durability(dev.xiaoye.doraemon.equipment.GadgetDurability.LIGHT_DURABILITY)); }
 
     @Override public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);

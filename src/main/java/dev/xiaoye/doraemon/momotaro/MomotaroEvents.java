@@ -83,6 +83,12 @@ public final class MomotaroEvents {
 
     private MomotaroEvents() {}
 
+    /** Native random/water/anger teleports must not override the owner's active riding input. */
+    @SubscribeEvent public static void riddenEndermanTeleport(net.minecraftforge.event.entity.EntityTeleportEvent.EnderEntity event) {
+        if(event.getEntity() instanceof net.minecraft.world.entity.monster.EnderMan enderman
+                &&!MomotaroMount.usesNativeRiding(enderman)&&MomotaroMount.serverRider(enderman)!=null)event.setCanceled(true);
+    }
+
     @SubscribeEvent public static void protectOwner(net.minecraftforge.event.entity.living.LivingAttackEvent event) {
         if (!event.getEntity().level().isClientSide && event.getEntity() instanceof Player player
                 && event.getSource().getEntity() instanceof LivingEntity attacker

@@ -17,6 +17,9 @@ repositories {
         content { includeGroup 'vazkii.patchouli' }
     }
 }
+def gameTestReloadWorld = providers.gradleProperty('compatTestWorld').getOrElse('')
+if (gameTestReloadWorld && !(gameTestReloadWorld ==~ /[a-zA-Z0-9_-]+/)) throw new GradleException('compatTestWorld must be a simple name')
+def gameTestDirectory = layout.buildDirectory.dir(gameTestReloadWorld ? "gametest-reload/${gameTestReloadWorld}" : "gametest/${java.util.UUID.randomUUID()}").get().asFile
 minecraft {
     mappings channel: 'official', version: minecraft_version
     accessTransformer = file('src/main/resources/META-INF/accesstransformer.cfg')
@@ -29,9 +32,7 @@ minecraft {
         client {}
         server { args '--nogui' }
         gameTestServer {
-            def reloadWorld = providers.gradleProperty('compatTestWorld').getOrElse('')
-            if (reloadWorld && !(reloadWorld ==~ /[a-zA-Z0-9_-]+/)) throw new GradleException('compatTestWorld must be a simple name')
-            workingDirectory layout.buildDirectory.dir(reloadWorld ? "gametest-reload/${reloadWorld}" : "gametest/${java.util.UUID.randomUUID()}").get().asFile
+            workingDirectory gameTestDirectory
             property 'forge.enabledGameTestNamespaces', mod_id
             property 'doraemon.compat.expectExisting', providers.gradleProperty('compatTestExpectExisting').getOrElse('false')
         }
@@ -66,7 +67,25 @@ mixin {
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 tasks.named('test') { useJUnitPlatform() }
 // Keep server tests within the memory available on ordinary cloud runners.
-tasks.matching { it.name == 'runGameTestServer' }.configureEach { jvmArgs '-Xms512M', '-Xmx3G' }
+tasks.matching { it.name == 'runGameTestServer' }.configureEach {
+    jvmArgs '-Xms512M', '-Xmx3G'
+    doFirst {
+        // Forge's GameTestMain uses dedicated-server defaults (a random noise world).
+        // Underground fixtures otherwise receive falling gravel from the uncleared terrain above.
+        // Configure only disposable NEW test worlds; preserve explicitly reused saved worlds.
+        if (!new File(gameTestDirectory, 'world/level.dat').exists()) {
+            gameTestDirectory.mkdirs()
+            def settingsFile = new File(gameTestDirectory, 'server.properties')
+            def settings = new Properties()
+            if (settingsFile.exists()) settingsFile.withInputStream { settings.load(it) }
+            settings.setProperty('level-type', 'minecraft:flat')
+            settings.setProperty('level-seed', '0')
+            settings.setProperty('generate-structures', 'false')
+            settings.setProperty('generator-settings', '{"layers":[{"block":"minecraft:bedrock","height":1},{"block":"minecraft:dirt","height":2},{"block":"minecraft:grass_block","height":1}],"biome":"minecraft:plains","features":false,"lakes":false,"structure_overrides":[]}')
+            settingsFile.withOutputStream { settings.store(it, null) }
+        }
+    }
+}
 tasks.named('processResources') {
     filteringCharset = 'UTF-8'
     inputs.property 'mod_version', project.version

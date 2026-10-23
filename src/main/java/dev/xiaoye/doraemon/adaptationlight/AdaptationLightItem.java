@@ -12,7 +12,7 @@ import java.util.List;
 
 /** 适应灯：普通右键照射准星命中的单位，Shift + 右键照射自己。 */
 public final class AdaptationLightItem extends Item {
-    public AdaptationLightItem() { super(new Item.Properties().stacksTo(1)); }
+    public AdaptationLightItem() { super(new Item.Properties().durability(dev.xiaoye.doraemon.equipment.GadgetDurability.LIGHT_DURABILITY)); }
 
     @Override public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);

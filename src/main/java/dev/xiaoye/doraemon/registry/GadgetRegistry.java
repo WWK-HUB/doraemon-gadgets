@@ -51,9 +51,19 @@ public final class GadgetRegistry {
             new SimpleCraftingRecipeSerializer<>((id, category) -> new HeadAttachmentRecipe(id, category, false)));
     public static final RegistryObject<RecipeSerializer<HeadAttachmentRecipe>> HEAD_ATTACHMENT_REMOVE = RECIPES.register("head_attachment_remove", () ->
             new SimpleCraftingRecipeSerializer<>((id, category) -> new HeadAttachmentRecipe(id, category, true)));
+    public static final RegistryObject<RecipeSerializer<dev.xiaoye.doraemon.bag.BagAttachmentRecipe>> BAG_ATTACHMENT_INSTALL = RECIPES.register("bag_attachment_install", () ->
+            new SimpleCraftingRecipeSerializer<>((id, category) -> new dev.xiaoye.doraemon.bag.BagAttachmentRecipe(id, category, false)));
+    public static final RegistryObject<RecipeSerializer<dev.xiaoye.doraemon.bag.BagAttachmentRecipe>> BAG_ATTACHMENT_REMOVE = RECIPES.register("bag_attachment_remove", () ->
+            new SimpleCraftingRecipeSerializer<>((id, category) -> new dev.xiaoye.doraemon.bag.BagAttachmentRecipe(id, category, true)));
     public static final RegistryObject<Item> FUTURE_TECHNOLOGY_CORE = ITEMS.register("future_technology_core", () -> new Item(new Item.Properties()));
     public static final RegistryObject<EncyclopediaItem> FUTURE_TECHNOLOGY_ENCYCLOPEDIA = ITEMS.register("future_technology_encyclopedia", EncyclopediaItem::new);
+    public static final RegistryObject<dev.xiaoye.doraemon.hirarimantle.HirariMantleItem> HIRARI_MANTLE =
+            ITEMS.register("hirari_mantle", dev.xiaoye.doraemon.hirarimantle.HirariMantleItem::new);
     public static final RegistryObject<AirCannonItem> AIR_CANNON = ITEMS.register("air_cannon", AirCannonItem::new);
+    public static final RegistryObject<dev.xiaoye.doraemon.timecloth.TimeClothItem> TIME_CLOTH =
+            ITEMS.register("time_cloth", dev.xiaoye.doraemon.timecloth.TimeClothItem::new);
+    public static final RegistryObject<dev.xiaoye.doraemon.shockgun.ShockGunItem> SHOCK_GUN =
+            ITEMS.register("shock_gun", dev.xiaoye.doraemon.shockgun.ShockGunItem::new);
     public static final RegistryObject<EntityType<AirProjectile>> AIR_PROJECTILE = WORLD_ENTITIES.register("air_projectile", () ->
             EntityType.Builder.<AirProjectile>of(AirProjectile::new, MobCategory.MISC)
                     .sized(AirCannonTuning.AIR_PROJECTILE_WIDTH, AirCannonTuning.AIR_PROJECTILE_WIDTH)
@@ -92,18 +102,22 @@ public final class GadgetRegistry {
                     .sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(10).build("doraemon_gadgets:momotaro_dumpling"));
     public static final RegistryObject<EnvironmentalAdaptationEffect> ENVIRONMENTAL_ADAPTATION =
             EFFECTS.register("environmental_adaptation", EnvironmentalAdaptationEffect::new);
+    public static final RegistryObject<dev.xiaoye.doraemon.shockgun.ShockEffect> SHOCK =
+            EFFECTS.register("shock", dev.xiaoye.doraemon.shockgun.ShockEffect::new);
     // The visual trio is wider; the smaller hitbox lets vanilla pathfinding leave its starting node.
     public static final RegistryObject<EntityType<OrchestraEntity>> ORCHESTRA_ENTITY = WORLD_ENTITIES.register("orchestra", () ->
             EntityType.Builder.<OrchestraEntity>of(OrchestraEntity::new, MobCategory.CREATURE)
                     .sized(.72F, .5F).clientTrackingRange(10).updateInterval(2).build("doraemon_gadgets:orchestra"));
     public static final RegistryObject<MenuType<BagMenu>> BAG_MENU = MENUS.register("bag", () ->
             IForgeMenuType.create(BagMenu::new));
+    public static final RegistryObject<MenuType<dev.xiaoye.doraemon.timecloth.TimeClothMenu>> TIME_CLOTH_MENU =
+            MENUS.register("time_cloth", () -> IForgeMenuType.create(dev.xiaoye.doraemon.timecloth.TimeClothMenu::new));
     public static final RegistryObject<MenuType<dev.xiaoye.doraemon.retrieval.RetrievalBagMenu>> RETRIEVAL_BAG_MENU =
             MENUS.register("retrieval_bag", () -> IForgeMenuType.create(dev.xiaoye.doraemon.retrieval.RetrievalBagMenu::new));
     public static final RegistryObject<CreativeModeTab> GADGET_TAB = TABS.register("gadgets", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.doraemon_gadgets"))
             .icon(() -> TAKE_COPTER.get().getDefaultInstance())
-            .displayItems((parameters, output) -> { output.accept(TAKE_COPTER.get()); output.accept(ANYWHERE_DOOR.get()); output.accept(THROUGH_RING.get()); output.accept(BAG.get()); output.accept(RETRIEVAL_BAG.get()); output.accept(AIR_CANNON.get()); output.accept(ORCHESTRA.get()); output.accept(ENLARGING_LIGHT.get()); output.accept(SHRINKING_LIGHT.get()); output.accept(STONE_HAT.get()); output.accept(ADAPTATION_LIGHT.get()); output.accept(MOMOTARO_DUMPLING.get()); output.accept(GRAVITY_PAINT.get()); output.accept(FUTURE_TECHNOLOGY_CORE.get()); output.accept(FUTURE_TECHNOLOGY_ENCYCLOPEDIA.get()); output.accept(DORAEMON_HOOD.get()); output.accept(DORAEMON_CHESTPLATE.get()); output.accept(DORAEMON_LEGGINGS.get()); output.accept(DORAEMON_BOOTS.get()); }).build());
+            .displayItems((parameters, output) -> { output.accept(TAKE_COPTER.get()); output.accept(ANYWHERE_DOOR.get()); output.accept(THROUGH_RING.get()); output.accept(BAG.get()); output.accept(RETRIEVAL_BAG.get()); output.accept(AIR_CANNON.get()); output.accept(SHOCK_GUN.get()); output.accept(TIME_CLOTH.get()); output.accept(HIRARI_MANTLE.get()); output.accept(ORCHESTRA.get()); output.accept(ENLARGING_LIGHT.get()); output.accept(SHRINKING_LIGHT.get()); output.accept(STONE_HAT.get()); output.accept(ADAPTATION_LIGHT.get()); output.accept(MOMOTARO_DUMPLING.get()); output.accept(GRAVITY_PAINT.get()); output.accept(FUTURE_TECHNOLOGY_CORE.get()); output.accept(FUTURE_TECHNOLOGY_ENCYCLOPEDIA.get()); output.accept(DORAEMON_HOOD.get()); output.accept(DORAEMON_CHESTPLATE.get()); output.accept(DORAEMON_LEGGINGS.get()); output.accept(DORAEMON_BOOTS.get()); }).build());
 
     public static void register(IEventBus bus) {
         BLOCKS.register(bus);

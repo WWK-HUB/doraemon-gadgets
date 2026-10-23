@@ -6,15 +6,16 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ArmorMaterials;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
 import java.util.List;
 
-public final class StoneHatItem extends Item {
-    public StoneHatItem() { super(new Properties().stacksTo(1)); }
+public final class StoneHatItem extends ArmorItem {
+    public StoneHatItem() { super(ArmorMaterials.IRON, Type.HELMET, new Properties()); }
 
     @Override public EquipmentSlot getEquipmentSlot(ItemStack stack) { return EquipmentSlot.HEAD; }
     @Override public boolean canEquip(ItemStack stack, EquipmentSlot slot, Entity entity) { return slot == EquipmentSlot.HEAD; }

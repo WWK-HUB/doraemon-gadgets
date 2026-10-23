@@ -32,6 +32,16 @@ public final class BagData {
                 && net.minecraft.world.entity.Mob.getEquipmentSlotForItem(stack) == EquipmentSlot.CHEST;
     }
 
+    /** Unknown or malformed installed data is never overwritten or removed. */
+    public static boolean canModify(ItemStack chestplate) {
+        if (!isChestplate(chestplate) || chestplate.getCount() != 1) return false;
+        CompoundTag tag = chestplate.getTag();
+        if (tag == null || !tag.contains(INSTALLED_KEY)) return true;
+        if (!tag.contains(INSTALLED_KEY, Tag.TAG_COMPOUND)) return false;
+        ItemStack bag = ItemStack.of(tag.getCompound(INSTALLED_KEY));
+        return isBag(bag) && bag.getCount() == 1;
+    }
+
     /**
      * Server-side identity assignment. Read paths that must not mutate anything use
      * {@link #idOrNull} instead.
@@ -68,7 +78,7 @@ public final class BagData {
 
     /** Stores the whole bag on a chestplate; the chestplate keeps every other tag untouched. */
     public static boolean install(ItemStack chestplate, ItemStack bag) {
-        if (!isChestplate(chestplate) || !isBag(bag) || bag.isEmpty() || hasInstalledBag(chestplate)) return false;
+        if (!canModify(chestplate) || !isBag(bag) || bag.isEmpty() || hasInstalledBag(chestplate)) return false;
         UUID id = ensureId(bag);
         ItemStack one = bag.copyWithCount(1);
         chestplate.getOrCreateTag().put(INSTALLED_KEY, one.save(new CompoundTag()));
@@ -78,7 +88,7 @@ public final class BagData {
     }
 
     public static ItemStack uninstall(ItemStack chestplate) {
-        if (!hasInstalledBag(chestplate)) return ItemStack.EMPTY;
+        if (!canModify(chestplate) || !hasInstalledBag(chestplate)) return ItemStack.EMPTY;
         ItemStack result = installedBag(chestplate);
         chestplate.removeTagKey(INSTALLED_KEY);
         chestplate.removeTagKey(INSTALLED_ID_KEY);

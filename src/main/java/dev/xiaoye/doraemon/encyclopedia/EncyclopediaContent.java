@@ -22,8 +22,14 @@ import java.util.regex.Pattern;
 public final class EncyclopediaContent {
     public static final String ROOT = "patchouli_books/future_technology_encyclopedia/en_us/";
     public record Category(ResourceLocation id, String name, String description, String icon, int order) {}
-    public record Entry(ResourceLocation id, String name, ResourceLocation category, String icon, int order, List<JsonObject> pages) {}
-    public record Book(List<Category> categories, Map<ResourceLocation, Entry> entries) {}
+    public record Entry(ResourceLocation id, String name, ResourceLocation category, String icon, int order, List<JsonObject> pages,
+                        String readerText, boolean readerHidden) {}
+    public record Book(List<Category> categories, Map<ResourceLocation, Entry> entries) {
+        public List<Entry> index() {
+            return entries.values().stream().filter(e -> !e.readerHidden())
+                    .sorted(Comparator.comparingInt(Entry::order).thenComparing(e -> e.id().toString())).toList();
+        }
+    }
     private static final Pattern MACRO = Pattern.compile("\\$\\(([^)]*)\\)");
 
     public static Book load(ResourceManager manager) throws IOException {
@@ -45,7 +51,8 @@ public final class EncyclopediaContent {
                 for (var page : json.getAsJsonArray("pages")) pages.add(page.getAsJsonObject());
                 ResourceLocation id = id(resource.getKey(), "entries");
                 entries.put(id, new Entry(id, string(json, "name"), ResourceLocation.parse(string(json, "category")),
-                        string(json, "icon"), order(json), List.copyOf(pages)));
+                        string(json, "icon"), json.has("reader_order") ? json.get("reader_order").getAsInt() : order(json), List.copyOf(pages),
+                        string(json, "reader_text"), json.has("reader_hidden") && json.get("reader_hidden").getAsBoolean()));
             }
         }
         categories.sort(Comparator.comparingInt(Category::order).thenComparing(c -> c.id().toString()));

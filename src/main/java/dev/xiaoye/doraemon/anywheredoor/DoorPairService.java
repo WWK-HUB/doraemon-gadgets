@@ -16,6 +16,15 @@ public final class DoorPairService {
     }
     private static void apply(AnywhereDoorBlockEntity d,UUID id,DoorLinkData.End peer) {
         d.pairId=id;d.peerDimension=peer.dimension().toString();d.peerPos=peer.pos();d.setChanged();
+        setOpen(d,true);
+    }
+    public static void setOpen(AnywhereDoorBlockEntity d,boolean open) {
+        if(d.getLevel()==null||d.isRemoved())return;
+        for(var pos:java.util.List.of(d.getBlockPos(),d.getBlockPos().above())) {
+            var state=d.getLevel().getBlockState(pos);
+            if(state.getBlock() instanceof AnywhereDoorBlock&&state.getValue(AnywhereDoorBlock.OPEN)!=open)
+                d.getLevel().setBlock(pos,state.setValue(AnywhereDoorBlock.OPEN,open),3);
+        }
     }
     public static boolean matches(AnywhereDoorBlockEntity source,AnywhereDoorBlockEntity peer) {
         if(source.pairId==null||peer==null||!source.pairId.equals(peer.pairId)||source.getLevel()==null||peer.getLevel()==null
@@ -56,6 +65,7 @@ public final class DoorPairService {
         var ledger=DoorLinkData.get(l.getServer());var link=ledger.find(d.pairId);
         if(ledger.isRetired(d.pairId)) {erase(d);return;}
         if(link==null) {d.clearPair();return;}
+        setOpen(d,true);
         var other=link.other(d);
         if(other==null) {erase(d);return;}
         // Do not keep distant chunks loaded just to poll. Use/cleanup explicitly loads them.

@@ -14,7 +14,7 @@ import net.minecraft.network.chat.Component;
 import java.util.List;
 
 public final class ThroughRingItem extends Item {
-    public ThroughRingItem() {super(new Properties().stacksTo(1));}
+    public ThroughRingItem() {super(new Properties().durability(dev.xiaoye.doraemon.equipment.GadgetDurability.RING_DURABILITY));}
     @Override public InteractionResultHolder<ItemStack> use(Level level,Player player,InteractionHand hand) {
         if(!player.isShiftKeyDown())return InteractionResultHolder.pass(player.getItemInHand(hand));
         if(player instanceof ServerPlayer p)RingConfigService.open(p,hand);
@@ -40,5 +40,6 @@ public final class ThroughRingItem extends Item {
         int depth=RingSettings.depth(stack);
         tooltip.add(Component.translatable(depth==TunnelTuning.AUTO_PENETRATION_DEPTH?"tooltip.doraemon_gadgets.ring.auto":"tooltip.doraemon_gadgets.ring.depth",depth));
         tooltip.add(Component.translatable("tooltip.doraemon_gadgets.ring.configure"));
+        tooltip.add(Component.translatable("tooltip.doraemon_gadgets.ring_durability"));
     }
 }

@@ -22,7 +22,7 @@ import java.util.function.Consumer;
 
 public final class AirCannonItem extends Item {
     private static final String WATER_MESSAGE_TIME = "doraemon_gadgets:air_cannon_water_message";
-    public AirCannonItem() { super(new Properties().stacksTo(1)); }
+    public AirCannonItem() { super(new Properties().durability(dev.xiaoye.doraemon.equipment.GadgetDurability.CANNON_DURABILITY)); }
 
     public static boolean submerged(Player player) {
         if (player.isInWater() || player.isUnderWater() || player.isSwimming()) return true;
@@ -60,6 +60,7 @@ public final class AirCannonItem extends Item {
             server.playSound(null, projectile.getX(), projectile.getY(), projectile.getZ(),
                     SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 0.8F, 1.45F);
             if (player instanceof ServerPlayer sp) GadgetNetwork.airCannonShot(sp, projectile.position(), projectile.getDeltaMovement().normalize());
+            dev.xiaoye.doraemon.equipment.GadgetDurability.use(stack, player, 1, p -> p.broadcastBreakEvent(hand));
         }
         // No vanilla swing, use pose or player velocity changes. Recoil starts only on server acceptance.
         return InteractionResultHolder.consume(stack);
@@ -69,7 +70,8 @@ public final class AirCannonItem extends Item {
         return enchantment == Enchantments.SHARPNESS || enchantment == Enchantments.SMITE
                 || enchantment == Enchantments.BANE_OF_ARTHROPODS || enchantment == Enchantments.KNOCKBACK
                 || enchantment == Enchantments.FIRE_ASPECT || enchantment == Enchantments.MOB_LOOTING
-                || enchantment == Enchantments.VANISHING_CURSE;
+                || enchantment == Enchantments.VANISHING_CURSE || enchantment == Enchantments.UNBREAKING
+                || enchantment == Enchantments.MENDING;
     }
     @Override public boolean isEnchantable(ItemStack stack) { return stack.getCount() == 1; }
     @Override public int getEnchantmentValue() { return Items.IRON_SWORD.getEnchantmentValue(); }

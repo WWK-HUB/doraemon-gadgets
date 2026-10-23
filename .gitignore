@@ -15,3 +15,6 @@ crash-reports/
 .env.*
 .codex/auth.json
 *.log
+promo/remotion/node_modules/
+promo/out/
+tmp_art/*.png

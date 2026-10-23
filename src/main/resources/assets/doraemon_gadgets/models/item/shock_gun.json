@@ -1,0 +1,35 @@
+{
+  "loader": "forge:separate_transforms",
+  "textures": {
+    "particle": "doraemon_gadgets:item/shock_gun"
+  },
+  "base": {
+    "parent": "minecraft:item/generated",
+    "textures": {
+      "layer0": "doraemon_gadgets:item/shock_gun"
+    }
+  },
+  "perspectives": {
+    "firstperson_righthand": {
+      "parent": "doraemon_gadgets:item/shock_gun_in_hand"
+    },
+    "firstperson_lefthand": {
+      "parent": "doraemon_gadgets:item/shock_gun_in_hand"
+    },
+    "thirdperson_righthand": {
+      "parent": "doraemon_gadgets:item/shock_gun_in_hand"
+    },
+    "thirdperson_lefthand": {
+      "parent": "doraemon_gadgets:item/shock_gun_in_hand"
+    },
+    "ground": {
+      "parent": "doraemon_gadgets:item/shock_gun_in_hand"
+    },
+    "fixed": {
+      "parent": "doraemon_gadgets:item/shock_gun_in_hand"
+    },
+    "head": {
+      "parent": "doraemon_gadgets:item/shock_gun_in_hand"
+    }
+  }
+}

@@ -146,8 +146,8 @@ public final class EquipmentGameTests {
                 "Last-installed hat must be removed while copter stays");
         h.assertTrue(menu.slots.get(1).getItem().is(GadgetRegistry.STONE_HAT.get()) && menu.slots.get(1).getItem().getCount()==1,
                 "Hat must remain in the emptied helmet input slot even with a full inventory");
-        h.assertTrue(menu.slots.get(2).getItem().is(Items.SHEARS) && menu.slots.get(2).getItem().getDamageValue()==18,
-                "Shears must remain and lose one durability");
+        h.assertTrue(menu.slots.get(2).getItem().is(Items.SHEARS) && menu.slots.get(2).getItem().getDamageValue()==17,
+                "Shears must return without wear");
         menu.slots.get(1).set(first);
         ItemStack second=menu.slots.get(0).remove(1);menu.slots.get(0).onTake(player,second);
         h.assertTrue(original.equals(second.save(new CompoundTag())) && menu.slots.get(1).getItem().is(GadgetRegistry.TAKE_COPTER.get()),
@@ -170,10 +170,11 @@ public final class EquipmentGameTests {
                 && menu.slots.get(2).getItem().is(GadgetRegistry.TAKE_COPTER.get()) && menu.slots.get(2).getItem().getCount()==1,
                 "Crafting installation must consume precisely one helmet and one copter");
         ItemStack shears=new ItemStack(Items.SHEARS);shears.setDamageValue(shears.getMaxDamage()-1);
+        int originalToolDamage = shears.getDamageValue();
         menu.slots.get(1).set(installed);menu.slots.get(2).set(shears);
         ItemStack restored=menu.slots.get(0).remove(1);menu.slots.get(0).onTake(player,restored);
         h.assertTrue(original.equals(restored.save(new CompoundTag())) && menu.slots.get(1).getItem().is(GadgetRegistry.TAKE_COPTER.get())
-                && menu.slots.get(2).getItem().isEmpty(),"Broken shears must not lose or duplicate helmet/attachment");
+                && menu.slots.get(2).getItem().getDamageValue()==originalToolDamage,"Removal must preserve even nearly broken shears");
         player.containerMenu=player.inventoryMenu;h.succeed();
     }
 

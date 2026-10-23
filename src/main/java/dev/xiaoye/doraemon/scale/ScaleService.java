@@ -129,6 +129,8 @@ public final class ScaleService {
         user.getCooldowns().addCooldown(light, EntityScale.COOLDOWN_TICKS);
         sound(user.level(), user.getX(), user.getEyeY() - 0.2D, user.getZ(), SoundEvents.CONDUIT_ACTIVATE, 0.7F, shrinking ? 1.2F : 1.6F);
         playScaleSounds(target, shrinking);
+        dev.xiaoye.doraemon.equipment.GadgetDurability.use(user.getMainHandItem(), user, 1,
+                p -> p.broadcastBreakEvent(net.minecraft.world.InteractionHand.MAIN_HAND));
     }
 
     private static String sizeText(int level) {

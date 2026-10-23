@@ -81,6 +81,11 @@ public final class FlightController {
             player.connection.aboveGroundTickCount = 0;
             player.connection.clientIsFloating = false;
             GadgetNetwork.state(player, true, next, true);
+            if (dev.xiaoye.doraemon.equipment.GadgetDurability.flightTick(player)) {
+                active = false;
+                state.pressed = false;
+                GadgetNetwork.state(player, false, next, true);
+            }
         } else if (state.active) {
             // This is a single transition, not continued flight. Native gravity takes over.
             double next = FlightPhysics.coast(state.velocity);

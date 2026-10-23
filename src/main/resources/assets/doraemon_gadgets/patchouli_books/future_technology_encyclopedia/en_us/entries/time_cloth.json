@@ -1,0 +1,51 @@
+{
+  "name": "item.doraemon_gadgets.time_cloth",
+  "category": "doraemon_gadgets:support",
+  "icon": "doraemon_gadgets:time_cloth",
+  "sortnum": 5,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "doraemon_gadgets:time_cloth",
+      "title": "item.doraemon_gadgets.time_cloth",
+      "text": "encyclopedia.doraemon_gadgets.entry.time_cloth.intro",
+      "anchor": "overview"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "encyclopedia.doraemon_gadgets.title.toc",
+      "text": "encyclopedia.doraemon_gadgets.entry.time_cloth.toc",
+      "anchor": "contents"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "encyclopedia.doraemon_gadgets.entry.time_cloth.use_title.1",
+      "text": "encyclopedia.doraemon_gadgets.entry.time_cloth.use.1",
+      "anchor": "use_1"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "doraemon_gadgets:time_cloth",
+      "text": "encyclopedia.doraemon_gadgets.recipe.note",
+      "anchor": "crafting"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "encyclopedia.doraemon_gadgets.title.tips",
+      "text": "encyclopedia.doraemon_gadgets.entry.time_cloth.tips",
+      "anchor": "tips"
+    },
+    {
+      "type": "patchouli:relations",
+      "title": "encyclopedia.doraemon_gadgets.title.related",
+      "entries": [
+        "doraemon_gadgets:take_copter",
+        "doraemon_gadgets:adaptation_light"
+      ],
+      "anchor": "related"
+    }
+  ],
+  "reader_text": "encyclopedia.doraemon_gadgets.reader.time_cloth",
+  "reader_order": 19
+}

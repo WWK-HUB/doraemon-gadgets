@@ -69,6 +69,44 @@ public final class ThroughRingGameTests {
     private static void touch(TestPlayer p,TunnelEnd a) {
         var feet=TunnelSafety.exitPosition(a,p.getBoundingBox(),Vec3.ZERO).subtract(a.n().scale(TunnelTuning.EXIT_GAP));p.setPos(feet);
     }
+    @GameTest(template="ring_arena") public static void finalDurabilityCrossingCompletesAndRetiresBothEndsWithoutRefund(GameTestHelper h) {
+        var p=new TestPlayer(h);var t=place(h,p,wall(h,1));t.item().setDamageValue(255);
+        int first=endpoint(h,t,false).getId(),second=endpoint(h,t,true).getId();
+        touch(p,t.a());p.setDeltaMovement(.56,0,0);
+        h.assertTrue(TunnelService.travel(p,first,new Vec3(.56,0,0)),"The final crossing must complete before breakage");
+        h.assertTrue(p.getX()>t.b().center().x&&TunnelData.get(h.getLevel()).find(t.id())==null,"Final traversal failed or left an active tunnel");
+        h.assertTrue((h.getLevel().getEntity(first)==null||h.getLevel().getEntity(first).isRemoved())
+                &&(h.getLevel().getEntity(second)==null||h.getLevel().getEntity(second).isRemoved()),"Both broken endpoints must retire");
+        TunnelService.dismantle(h.getLevel(),t.id(),t.a(),p);
+        h.assertTrue(drops(h).isEmpty(),"A broken tunnel cannot refund a ring");h.succeed();
+    }
+    @GameTest(template="ring_arena") public static void ringWearDiscountAndRecoveryPreserveTheOneSavedStack(GameTestHelper h) {
+        var p=new TestPlayer(h);var t=place(h,p,wall(h,1));t.item().setDamageValue(10);
+        t.item().getOrCreateTag().putString("other_mod:marker","preserved");
+        p.setItemSlot(EquipmentSlot.HEAD,new ItemStack(GadgetRegistry.DORAEMON_HOOD.get()));
+        p.setItemSlot(EquipmentSlot.CHEST,new ItemStack(GadgetRegistry.DORAEMON_CHESTPLATE.get()));
+        p.setItemSlot(EquipmentSlot.LEGS,new ItemStack(GadgetRegistry.DORAEMON_LEGGINGS.get()));
+        p.setItemSlot(EquipmentSlot.FEET,new ItemStack(GadgetRegistry.DORAEMON_BOOTS.get()));
+        touch(p,t.a());h.assertTrue(TunnelService.travel(p,endpoint(h,t,false).getId(),new Vec3(.56,0,0)),"Discounted crossing rejected");
+        h.assertTrue(t.item().getDamageValue()==10,"One discounted crossing is half a point");
+        var q=new TestPlayer(h);touch(q,t.b());
+        h.assertTrue(TunnelService.travel(q,endpoint(h,t,true).getId(),new Vec3(-.56,0,0)),"Return crossing rejected");
+        h.assertTrue(t.item().getDamageValue()==11,"The actual traveler controls the discount");
+        var saved=t.item().save(new CompoundTag());
+        var loaded=TunnelData.load(TunnelData.get(h.getLevel()).save(new CompoundTag())).find(t.id());
+        h.assertTrue(loaded!=null&&saved.equals(loaded.item().save(new CompoundTag())),"Wear and fractional cost did not persist");
+        TunnelService.dismantle(h.getLevel(),t.id(),t.b(),q);
+        h.assertTrue(drops(h).size()==1&&saved.equals(drops(h).get(0).getItem().save(new CompoundTag())),"Recovery lost wear or duplicated the ring");h.succeed();
+    }
+    @GameTest(template="ring_arena") public static void rejectedOrCreativeCrossingsDoNotWearTheRing(GameTestHelper h) {
+        var p=new TestPlayer(h);var t=place(h,p,wall(h,1));t.item().setDamageValue(255);
+        var saved=t.item().save(new CompoundTag());
+        h.assertTrue(!TunnelService.travel(p,-1,new Vec3(.56,0,0))&&saved.equals(t.item().save(new CompoundTag())),"Rejected crossing consumed durability");
+        p.getAbilities().instabuild=true;touch(p,t.a());
+        h.assertTrue(TunnelService.travel(p,endpoint(h,t,false).getId(),new Vec3(.56,0,0))
+                &&saved.equals(t.item().save(new CompoundTag()))&&TunnelData.get(h.getLevel()).find(t.id())!=null,"Creative crossing wore or destroyed the ring");
+        TunnelService.dismantle(h.getLevel(),t.id(),t.a(),p);h.succeed();
+    }
     @GameTest(template="ring_arena") public static void wallThinThickAndBidirectional(GameTestHelper h) {
         var p=new TestPlayer(h);var a=wall(h,3);var t=place(h,p,a);h.assertTrue(t.length()==3,"Wrong wall thickness");
         touch(p,a);p.setDeltaMovement(.56,.12,0);

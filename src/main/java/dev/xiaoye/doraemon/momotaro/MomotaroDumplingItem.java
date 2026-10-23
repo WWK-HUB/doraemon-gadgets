@@ -36,7 +36,7 @@ public final class MomotaroDumplingItem extends Item {
         // 直接喂食自己的宠物只是打招呼，不消耗；喂下别人的宠物或新驯服才算一次使用
         if (result == MomotaroInteractions.TameResult.NEW_TAME
                 || result == MomotaroInteractions.TameResult.OTHER_OWNER) {
-            stack.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(hand));
+            dev.xiaoye.doraemon.equipment.GadgetDurability.use(stack, player, 1, p -> p.broadcastBreakEvent(hand));
         }
         return InteractionResult.SUCCESS;
     }
@@ -54,7 +54,7 @@ public final class MomotaroDumplingItem extends Item {
                     MomotaroTuning.THROW_VELOCITY, 1.0F);
             server.addFreshEntity(ball);
             // 投掷固定消耗 1 点耐久；创造模式由 hurtAndBreak 自动豁免
-            stack.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(hand));
+            dev.xiaoye.doraemon.equipment.GadgetDurability.use(stack, player, 1, p -> p.broadcastBreakEvent(hand));
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
     }

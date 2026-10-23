@@ -32,6 +32,7 @@ import java.nio.charset.StandardCharsets;
 
 /** A small native reader over the existing JSON: categories, search, anchors, recipes and related pages. */
 public final class EncyclopediaScreen extends Screen {
+    private final Screen parent;
     private record View(ResourceLocation entry, ResourceLocation category, int page, int listOffset, int scroll, String query, boolean savedOnly) {}
     private record Hit(int x, int y, int width, int height, String target, ItemStack item) {}
     private final ArrayDeque<View> history = new ArrayDeque<>();
@@ -53,10 +54,13 @@ public final class EncyclopediaScreen extends Screen {
     private List<FormattedCharSequence> textLines = List.of();
     private ItemStack hovered = ItemStack.EMPTY;
 
-    public EncyclopediaScreen() { super(Component.translatable("item.doraemon_gadgets.future_technology_encyclopedia")); }
+    public EncyclopediaScreen() { this(null); }
+    public EncyclopediaScreen(Screen parent) {
+        super(Component.translatable("item.doraemon_gadgets.future_technology_encyclopedia")); this.parent = parent;
+    }
     public static void open() {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.player != null && minecraft.level != null) minecraft.setScreen(new EncyclopediaScreen());
+        if (minecraft.player != null && minecraft.level != null) minecraft.setScreen(new BookStyleEncyclopediaScreen());
     }
 
     @Override protected void init() {
@@ -108,7 +112,10 @@ public final class EncyclopediaScreen extends Screen {
             Files.writeString(preferences(), new com.google.gson.GsonBuilder().setPrettyPrinting().create().toJson(json), StandardCharsets.UTF_8);
         } catch (Exception failure) { LogUtils.getLogger().warn("Cannot save encyclopedia preferences", failure); }
     }
-    @Override public void onClose() { if (book != null) savePreferences(); super.onClose(); }
+    @Override public void onClose() {
+        if (book != null) savePreferences();
+        if (parent != null) minecraft.setScreen(parent); else super.onClose();
+    }
 
     private View view() { return new View(entry, category, page, listOffset, scroll, query, savedOnly); }
     private void remember() { history.push(view()); }

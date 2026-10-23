@@ -1,0 +1,192 @@
+[
+  {
+    "key": "take_copter",
+    "name": "竹蜻蜓",
+    "en": "Take Copter",
+    "tagline": "戴上就飞，真能当竹蜻蜓用",
+    "index": 1,
+    "total": 19,
+    "accent": "#22A6F2",
+    "category": "move_blue"
+  },
+  {
+    "key": "anywhere_door",
+    "name": "任意门",
+    "en": "Anywhere Door",
+    "tagline": "两扇门配成对，想去哪去哪",
+    "index": 2,
+    "total": 19,
+    "accent": "#22A6F2",
+    "category": "move_blue"
+  },
+  {
+    "key": "through_ring",
+    "name": "穿透环",
+    "en": "Through Ring",
+    "tagline": "往墙上一套，直接钻过去",
+    "index": 3,
+    "total": 19,
+    "accent": "#22A6F2",
+    "category": "move_blue"
+  },
+  {
+    "key": "bag",
+    "name": "百宝袋",
+    "en": "4D Pocket",
+    "tagline": "108 格储物，装在胸甲里也能掏",
+    "index": 4,
+    "total": 19,
+    "accent": "#4ADE80",
+    "category": "store_green"
+  },
+  {
+    "key": "retrieval_bag",
+    "name": "取物皮包",
+    "en": "Retrieval Bag",
+    "tagline": "隔空把箱子里的东西抽出来",
+    "index": 5,
+    "total": 19,
+    "accent": "#4ADE80",
+    "category": "store_green"
+  },
+  {
+    "key": "air_cannon",
+    "name": "空气炮",
+    "en": "Air Cannon",
+    "tagline": "一发把人吹飞三十格",
+    "index": 6,
+    "total": 19,
+    "accent": "#F0524E",
+    "category": "combat_red"
+  },
+  {
+    "key": "orchestra",
+    "name": "交响气氛乐团",
+    "en": "Atmosphere Orchestra",
+    "tagline": "三个小人，自带背景音乐",
+    "index": 7,
+    "total": 19,
+    "accent": "#FF6B9D",
+    "category": "fun_pink"
+  },
+  {
+    "key": "enlarging_light",
+    "name": "放大灯",
+    "en": "Enlarging Light",
+    "tagline": "照一下，东西变三倍大",
+    "index": 8,
+    "total": 19,
+    "accent": "#FFB020",
+    "category": "light_amber"
+  },
+  {
+    "key": "shrinking_light",
+    "name": "缩小灯",
+    "en": "Shrinking Light",
+    "tagline": "照自己，缩成一只蚂蚁",
+    "index": 9,
+    "total": 19,
+    "accent": "#FFB020",
+    "category": "light_amber"
+  },
+  {
+    "key": "stone_hat",
+    "name": "石头帽",
+    "en": "Stone Hat",
+    "tagline": "戴上，你就是一块石头",
+    "index": 10,
+    "total": 19,
+    "accent": "#FF6B9D",
+    "category": "fun_pink"
+  },
+  {
+    "key": "adaptation_light",
+    "name": "适应灯",
+    "en": "Adaptation Light",
+    "tagline": "岩浆深海，想去哪待哪",
+    "index": 11,
+    "total": 19,
+    "accent": "#FFB020",
+    "category": "light_amber"
+  },
+  {
+    "key": "momotaro_dumpling",
+    "name": "桃太郎饭团",
+    "en": "Momotaro Dumpling",
+    "tagline": "打服的怪，从此跟着你走",
+    "index": 12,
+    "total": 19,
+    "accent": "#FF6B9D",
+    "category": "fun_pink"
+  },
+  {
+    "key": "gravity_paint",
+    "name": "重力油漆",
+    "en": "Gravity Paint",
+    "tagline": "在墙上和天花板走路",
+    "index": 13,
+    "total": 19,
+    "accent": "#22A6F2",
+    "category": "move_blue"
+  },
+  {
+    "key": "future_technology_core",
+    "name": "未来科技核心",
+    "en": "Future Tech Core",
+    "tagline": "合成材料，本身什么都不做",
+    "index": 14,
+    "total": 19,
+    "accent": "#9AA7C7",
+    "category": "tech_grey"
+  },
+  {
+    "key": "future_technology_encyclopedia",
+    "name": "未来科技大百科",
+    "en": "Future Tech Encyclopedia",
+    "tagline": "内置 130 页图鉴，随查随用",
+    "index": 15,
+    "total": 19,
+    "accent": "#9AA7C7",
+    "category": "tech_grey"
+  },
+  {
+    "key": "doraemon_hood",
+    "name": "哆啦A梦头套",
+    "en": "Doraemon Hood",
+    "tagline": "套装四件之一，凑齐消耗减半",
+    "index": 16,
+    "total": 19,
+    "accent": "#5AD1E6",
+    "category": "set_cyan"
+  },
+  {
+    "key": "doraemon_chestplate",
+    "name": "哆啦A梦上衣",
+    "en": "Doraemon Chestplate",
+    "tagline": "套装四件之一，能装百宝袋",
+    "index": 17,
+    "total": 19,
+    "accent": "#5AD1E6",
+    "category": "set_cyan"
+  },
+  {
+    "key": "doraemon_leggings",
+    "name": "哆啦A梦裤子",
+    "en": "Doraemon Leggings",
+    "tagline": "套装四件之一，铁锭可修",
+    "index": 18,
+    "total": 19,
+    "accent": "#5AD1E6",
+    "category": "set_cyan"
+  },
+  {
+    "key": "doraemon_boots",
+    "name": "哆啦A梦鞋子",
+    "en": "Doraemon Boots",
+    "tagline": "套装四件之一，凑齐消耗减半",
+    "index": 19,
+    "total": 19,
+    "accent": "#5AD1E6",
+    "category": "set_cyan"
+  }
+]

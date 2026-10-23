@@ -67,7 +67,7 @@ public final class GravityPaintItem extends Item {
         feedback(level, pos, face, SoundEvents.HONEYCOMB_WAX_ON, PAINT_PARTICLE);
         ItemStack stack = context.getItemInHand();
         // 创造模式由 hurtAndBreak 自动豁免，与其他耐久道具一致。
-        stack.hurtAndBreak(1, player, broken -> broken.broadcastBreakEvent(context.getHand()));
+        dev.xiaoye.doraemon.equipment.GadgetDurability.use(stack, player, 1, broken -> broken.broadcastBreakEvent(context.getHand()));
         return InteractionResult.SUCCESS;
     }
 

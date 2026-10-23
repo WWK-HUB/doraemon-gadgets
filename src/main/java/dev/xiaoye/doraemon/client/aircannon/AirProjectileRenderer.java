@@ -3,6 +3,7 @@ package dev.xiaoye.doraemon.client.aircannon;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.xiaoye.doraemon.aircannon.AirProjectile;
+import dev.xiaoye.doraemon.aircannon.AirCannonTuning;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -19,7 +20,7 @@ public final class AirProjectileRenderer extends EntityRenderer<AirProjectile> {
         var velocity = shot.getDeltaMovement().normalize();
         if (velocity.lengthSqr() > 0) pose.mulPose(new Quaternionf().rotationTo(new Vector3f(0, 0, 1), velocity.toVector3f()));
         var out = buffers.getBuffer(RenderType.lightning());
-        ring(pose, out, .20F, .023F, 0, .55F);
+        ring(pose, out, AirCannonTuning.AIR_PROJECTILE_RADIUS, .023F, 0, .55F);
         ring(pose, out, .13F, .028F, -.07F, .45F);
         ring(pose, out, .065F, .04F, .04F, .7F);
         pose.popPose();

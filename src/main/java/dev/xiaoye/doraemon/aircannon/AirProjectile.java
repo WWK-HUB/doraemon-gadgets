@@ -14,6 +14,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.*;
@@ -157,21 +158,24 @@ public final class AirProjectile extends Projectile {
 
     private void hitTarget(LivingEntity primary) {
         if (!legalTarget(primary)) return;
-        Vec3 center = primary.position();
+        Vec3 center = primary.getBoundingBox().getCenter();
         Vec3 push = getDeltaMovement().normalize();
         boolean accepted = damage(primary, push, false);
         if (accepted) {
             for (LivingEntity target : level().getEntitiesOfClass(LivingEntity.class, primary.getBoundingBox().inflate(AIR_CANNON_AOE_RADIUS),
                     target -> target != primary && legalTarget(target))) {
-                // Spherical feet-position radius avoids including distant corners of the broad-phase AABB.
-                if (target.position().distanceToSqr(center) > AIR_CANNON_AOE_RADIUS * AIR_CANNON_AOE_RADIUS) continue;
-                Vec3 from = primary.getBoundingBox().getCenter(), to = target.getBoundingBox().getCenter();
-                if (level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() != HitResult.Type.MISS) continue;
-                Vec3 outward = target.position().subtract(center);
+                // A body touching the blast sphere counts, even when its feet are outside it.
+                AABB bounds = target.getBoundingBox();
+                Vec3 nearest = new Vec3(Mth.clamp(center.x, bounds.minX, bounds.maxX),
+                        Mth.clamp(center.y, bounds.minY, bounds.maxY), Mth.clamp(center.z, bounds.minZ, bounds.maxZ));
+                if (nearest.distanceToSqr(center) > AIR_CANNON_AOE_RADIUS * AIR_CANNON_AOE_RADIUS) continue;
+                Vec3 to = bounds.getCenter();
+                if (level().clip(new ClipContext(center, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() != HitResult.Type.MISS) continue;
+                Vec3 outward = to.subtract(center);
                 damage(target, outward.horizontalDistanceSqr() < 1.0E-8 ? push : outward.normalize(), true);
             }
         }
-        burst(primary.getBoundingBox().getCenter(), false, accepted);
+        burst(center, false, accepted);
     }
 
     private boolean damage(LivingEntity target, Vec3 direction, boolean secondary) {
@@ -198,7 +202,7 @@ public final class AirProjectile extends Projectile {
         if (!(level() instanceof ServerLevel server)) return;
         if (water) { server.sendParticles(ParticleTypes.BUBBLE, center.x, center.y, center.z, 8, .12, .12, .12, .03); return; }
         int count = area ? 20 : 10;
-        double radius = area ? .75 : .2;
+        double radius = area ? AIR_CANNON_AOE_RADIUS : .2;
         for (int i = 0; i < count; i++) {
             double angle = 2 * Math.PI * i / count;
             server.sendParticles(ParticleTypes.CLOUD, center.x + Math.cos(angle) * radius, center.y, center.z + Math.sin(angle) * radius,
