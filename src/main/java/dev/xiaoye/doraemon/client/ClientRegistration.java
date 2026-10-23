@@ -61,6 +61,7 @@ public final class ClientRegistration {
         }
     }
     @SubscribeEvent public static void setup(FMLClientSetupEvent event) {
+        event.enqueueWork(dev.xiaoye.doraemon.client.timecloth.TimeClothClient::setup);
         event.enqueueWork(() -> MenuScreens.register(GadgetRegistry.BAG_MENU.get(), BagScreen::new));
         event.enqueueWork(() -> MenuScreens.register(GadgetRegistry.RETRIEVAL_BAG_MENU.get(),
                 dev.xiaoye.doraemon.client.retrieval.RetrievalBagContainerScreen::new));

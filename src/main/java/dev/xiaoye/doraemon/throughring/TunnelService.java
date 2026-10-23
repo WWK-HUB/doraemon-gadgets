@@ -90,7 +90,9 @@ public final class TunnelService {
             if(MESSAGES.getOrDefault(p.getUUID(),0L)<=now) {tell(p,"bedrock".equals(pathError)?"bedrock":"blocked");MESSAGES.put(p.getUUID(),now+20);}
             return false;
         }
-        Vec3 velocity=TunnelMovement.velocity(p);
+        // Share the exact spatial transform used by the view and by door traversal. Straight ring
+        // endpoints have opposite normals, so this remains the identity and preserves existing flight.
+        Vec3 velocity=dev.xiaoye.doraemon.portal.PortalLinks.ringConnection(l,t,ring.second()).vector(TunnelMovement.velocity(p));
         // A last-moment direction reversal can leave an older observed velocity pointing into the exit wall.
         double towardWall=velocity.dot(b.n());
         if(towardWall<0)velocity=velocity.subtract(b.n().scale(towardWall));
@@ -104,6 +106,18 @@ public final class TunnelService {
         dev.xiaoye.doraemon.gravitypaint.GravityManager.afterTravel(p, false);
         TunnelMovement.clear(p);
         p.connection.send(new ClientboundSetEntityMotionPacket(p));
+        boolean broken = dev.xiaoye.doraemon.equipment.GadgetDurability.use(t.item(), p, 1,
+                player -> {});
+        TunnelData.get(l).setDirty();
+        if (broken) {
+            l.playSound(null, t.a().center().x, t.a().center().y, t.a().center().z,
+                    net.minecraft.sounds.SoundEvents.ITEM_BREAK, net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 1.0F);
+            TunnelData.get(l).retire(t.id());
+            for (boolean second : new boolean[]{false, true}) {
+                var end = l.getEntity(t.entityId(second));
+                if (end != null) end.discard();
+            }
+        }
         return true;
     }
     private static void releaseExit(ServerPlayer p) {

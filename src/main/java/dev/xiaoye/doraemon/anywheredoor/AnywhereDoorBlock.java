@@ -26,11 +26,12 @@ import java.util.List;
 public final class AnywhereDoorBlock extends BaseEntityBlock {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
+    public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
     public AnywhereDoorBlock() {
         super(Properties.of().mapColor(MapColor.COLOR_PINK).strength(0.8F).noOcclusion().sound(SoundType.WOOD).pushReaction(PushReaction.BLOCK));
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(HALF, DoubleBlockHalf.LOWER));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(HALF, DoubleBlockHalf.LOWER).setValue(OPEN,false));
     }
-    @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(FACING, HALF); }
+    @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(FACING, HALF, OPEN); }
     public static BlockPos bottom(BlockState state, BlockPos pos) { return state.getValue(HALF) == DoubleBlockHalf.UPPER ? pos.below() : pos; }
     public static AnywhereDoorBlockEntity at(Level level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
@@ -69,7 +70,26 @@ public final class AnywhereDoorBlock extends BaseEntityBlock {
     }
     @Override public RenderShape getRenderShape(BlockState s) { return RenderShape.MODEL; }
     @Override public VoxelShape getShape(BlockState s, BlockGetter l, BlockPos p, CollisionContext c) {
+        if(s.getValue(OPEN)) {
+            VoxelShape shape=s.getValue(FACING).getAxis()==Direction.Axis.Z
+                    ?Shapes.or(box(.8,0,6,2.8,16,10),box(13.2,0,6,15.2,16,10))
+                    :Shapes.or(box(6,0,.8,10,16,2.8),box(6,0,13.2,10,16,15.2));
+            double low=s.getValue(HALF)==DoubleBlockHalf.LOWER?0:13.9,high=s.getValue(HALF)==DoubleBlockHalf.LOWER?2:16;
+            return Shapes.or(shape,s.getValue(FACING).getAxis()==Direction.Axis.Z?box(0,low,6,16,high,10):box(6,low,0,10,high,16));
+        }
         return s.getValue(FACING).getAxis() == Direction.Axis.Z ? box(0, 0, 6, 16, 16, 10) : box(6, 0, 0, 10, 16, 16);
+    }
+    @Override public VoxelShape getCollisionShape(BlockState s,BlockGetter l,BlockPos p,CollisionContext c) {
+        if(!s.getValue(OPEN))return getShape(s,l,p,c);
+        // The bottom sill is visual only, so ordinary walking needs no jump.
+        return s.getValue(FACING).getAxis()==Direction.Axis.Z
+                ?Shapes.or(box(.8,0,6,2.8,16,10),box(13.2,0,6,15.2,16,10))
+                :Shapes.or(box(6,0,.8,10,16,2.8),box(6,0,13.2,10,16,15.2));
+    }
+    @Override public void entityInside(BlockState state,Level level,BlockPos pos,net.minecraft.world.entity.Entity entity) {
+        if(state.getValue(OPEN)&&entity instanceof net.minecraft.server.level.ServerPlayer p) {
+            var door=at(level,pos);if(door!=null)DoorTravelService.walk(p,door);
+        }
     }
     @Override public BlockState updateShape(BlockState s, Direction dir, BlockState other, LevelAccessor l, BlockPos p, BlockPos q) {
         if (!l.isClientSide()) l.scheduleTick(p, this, 1);

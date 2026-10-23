@@ -5,6 +5,8 @@
   "compatibilityLevel": "JAVA_17",
   "refmap": "doraemon_gadgets.refmap.json",
   "mixins": [
+    "TimeClothAgeMixin",
+    "PortalEntityDataAccessor",
     "TunnelMovementMixin",
     "MomotaroEntityMixin",
     "MomotaroMobControlMixin",
@@ -16,7 +18,21 @@
     "GravityPlayerMovementMixin",
     "GravityPaintBlockMixin",
     "GravityPlayerGeometryMixin",
-    "GravityItemEntityMixin"
+    "GravityItemEntityMixin",
+    "StoneHatArmorMixin",
+    "ShockMobAiMixin",
+    "ShockLivingJumpMixin",
+    "ShockLivingEffectMixin",
+    "ShockEndermanMixin",
+    "ShockCreeperAccessor",
+    "ShockCreeperMixin",
+    "MantleProjectileAccessor",
+    "MantleArrowAccessor",
+    "MantleProjectileMixin",
+    "MantleTridentMixin",
+    "MantleInventoryPacketMixin",
+    "MantleArrowFlightMixin",
+    "MantleThrownFlightMixin"
   ],
   "client": [
     "LightTextureAdaptationMixin",
@@ -24,6 +40,8 @@
     "GravityLocalPlayerMixin",
     "GravityScreenEffectMixin",
     "StoneHatHeadItemMixin",
+    "StoneHatArmorLayerMixin",
+    "EquipmentItemIconsMixin",
     "GravityItemRendererMixin"
   ],
   "injectors": {

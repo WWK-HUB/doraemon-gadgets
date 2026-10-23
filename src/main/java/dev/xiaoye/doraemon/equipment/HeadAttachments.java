@@ -146,5 +146,18 @@ public final class HeadAttachments {
         }
         return ItemStack.EMPTY;
     }
+
+    public static boolean update(ItemStack head, Type type, ItemStack stack) {
+        if (type == null || !canModify(head) || (!stack.isEmpty() && (stack.getCount() != 1 || !stack.is(type.item())))) return false;
+        ListTag entries = entries(head);
+        for (int i = 0; i < entries.size(); i++) {
+            if (!type.id.equals(entries.getCompound(i).getString("type"))) continue;
+            if (stack.isEmpty()) entries.remove(i);
+            else entries.getCompound(i).put("stack", stack.save(new CompoundTag()));
+            write(head, entries);
+            return true;
+        }
+        return false;
+    }
     private HeadAttachments() {}
 }

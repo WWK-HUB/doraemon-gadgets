@@ -43,7 +43,8 @@ public final class DoorSafety {
             Vec3 v=new Vec3(p.getX()+.5,p.getY(),p.getZ()+.5);
             AABB box=new AABB(v.x-width/2,v.y,v.z-width/2,v.x+width/2,v.y+height,v.z+width/2);
             if(traveler instanceof Player player) {
-                Direction gravity=GravityManager.gravityOf(player);
+                // Changing dimensions clears subjective gravity before the destination body is installed.
+                Direction gravity=player.level()==l?GravityManager.gravityOf(player):Direction.DOWN;
                 Vec3 center=v.add(0,player.getBbHeight()/2,0);
                 v=center.subtract(dev.xiaoye.doraemon.gravitypaint.GravityDirectionUtil.up(gravity).scale(player.getBbHeight()/2));
                 box=GravityPlayerGeometry.box(player,v,gravity);

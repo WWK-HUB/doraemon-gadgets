@@ -25,7 +25,7 @@ def check():
                for p in (folder / "entries").rglob("*.json")}
     required = {p.stem for p in (DATA / "recipes").glob("*.json")
                 if read(p)["type"] == "minecraft:crafting_shaped"} - {BOOK}
-    assert len(required) == 18
+    assert required, "No gadget recipes found"
     assert {"doraemon_gadgets:" + name for name in required} <= entries.keys()
     assert "doraemon_gadgets:guide" in entries
     assert {"doraemon_gadgets:" + name for name in ("basics", "mobility", "storage", "environment", "creatures", "support", "outfit")} <= categories.keys()
@@ -89,7 +89,17 @@ def check():
                 assert (RESOURCES / "assets" / namespace / path).is_file(), image
         if eid.removeprefix("doraemon_gadgets:") in required:
             assert references == [eid], eid
+            assert not entry.get("reader_hidden", False), eid
+            narration = entry["reader_text"]
+            text(narration)
+            for locale, language in languages.items():
+                prose = language[narration]
+                assert "$(br2)" in prose, (eid, locale)
+                assert not re.search(r"\b(?:NBT|API|Tick)\b|同步规则|碰撞箱|伤害计算公式", prose, re.I), (eid, locale)
         print("PASS", eid, len(entry["pages"]), "pages")
+    visible = [entry for entry in entries.values() if not entry.get("reader_hidden", False)]
+    assert len(visible) == len(required)
+    assert len({entry["reader_order"] for entry in visible}) == len(visible)
     grant = read(DATA / "advancements/encyclopedia_received.json")
     assert grant["criteria"]["joined_world"]["trigger"] == "minecraft:tick"
     assert grant["rewards"]["loot"] == ["doraemon_gadgets:encyclopedia_on_join"]
@@ -97,7 +107,7 @@ def check():
     assert loot["pools"][0]["entries"][0]["name"] == "doraemon_gadgets:" + BOOK
     for file in RESOURCES.rglob("*.json"):
         read(file)
-    print(f"PASS {len(categories)} categories, {len(entries)} entries, {pages} pages, both languages, recipe references and all internal links")
+    print(f"PASS {len(visible)} flat reader entries; {len(categories)} legacy categories, {len(entries)} entries, {pages} pages preserved; both languages and live recipe references")
 
 
 if __name__ == "__main__":

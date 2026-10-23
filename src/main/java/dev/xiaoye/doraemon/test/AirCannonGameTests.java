@@ -59,6 +59,97 @@ public final class AirCannonGameTests {
         h.assertTrue(Math.abs(actual - expected) < .001, message + ": expected=" + expected + " actual=" + actual);
     }
 
+    private static AirProjectile fireAt(GameTestHelper h, Player player, LivingEntity target) {
+        Vec3 aim = target.getBoundingBox().getCenter().subtract(player.getEyePosition());
+        player.setYRot((float) Math.toDegrees(Math.atan2(-aim.x, aim.z)));
+        player.setXRot((float) -Math.toDegrees(Math.atan2(aim.y, aim.horizontalDistance())));
+        h.assertTrue(GadgetRegistry.AIR_CANNON.get().use(h.getLevel(), player, InteractionHand.MAIN_HAND).getResult()
+                == InteractionResult.CONSUME, "Normal item use must accept the shot");
+        var shots = h.getLevel().getEntitiesOfClass(AirProjectile.class, player.getBoundingBox().inflate(2),
+                projectile -> projectile.getOwner() == player);
+        h.assertTrue(shots.size() == 1, "Normal item use must spawn exactly one projectile");
+        return shots.get(0);
+    }
+
+    @GameTest(template = "door_arena")
+    public static void normalUseHitsCrosshairTargetFromActualMuzzle(GameTestHelper h) {
+        Player p = player(h);
+        Cow target = mob(h, EntityType.COW, 8, 8);
+        AirProjectile projectile = fireAt(h, p, target);
+        hit(projectile);
+        near(h, target.getHealth(), 4, "A normally aimed shot must deal damage without repositioning the projectile");
+        h.assertTrue(projectile.isRemoved(), "The aimed projectile must stop at its target");
+        h.succeed();
+    }
+
+    @GameTest(template = "door_arena")
+    public static void normalUseHitsSmallTargetBelowEyeLevel(GameTestHelper h) {
+        Player p = player(h);
+        var target = mob(h, EntityType.CHICKEN, 8, 8);
+        hit(fireAt(h, p, target));
+        h.assertTrue(target.getHealth() == 0, "The actual muzzle trajectory must hit a chicken below the player's eyes");
+        h.succeed();
+    }
+
+    @GameTest(template = "door_arena")
+    public static void normalUseHitsPointBlankTarget(GameTestHelper h) {
+        Player p = player(h);
+        Cow target = mob(h, EntityType.COW, 8, 3.9);
+        hit(fireAt(h, p, target));
+        near(h, target.getHealth(), 4, "A point-blank shot from the actual muzzle must damage the aimed target");
+        h.succeed();
+    }
+
+    @GameTest(template = "door_arena", timeoutTicks = 30)
+    public static void normalUseHitsDuringServerTicks(GameTestHelper h) {
+        Player p = player(h);
+        Cow target = mob(h, EntityType.COW, 8, 8);
+        AirProjectile projectile = fireAt(h, p, target);
+        h.runAfterDelay(8, () -> {
+            near(h, target.getHealth(), 4, "The real server must advance the fired projectile and apply its damage");
+            h.assertTrue(projectile.isRemoved(), "The server-ticked projectile must stop at its target");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "door_arena")
+    public static void normalUseHitsAcrossAimingAnglesAndHands(GameTestHelper h) {
+        for (HumanoidArm arm : HumanoidArm.values()) {
+            for (int angle = 0; angle < 360; angle += 45) {
+                for (double range : new double[]{1, 3, 6}) {
+                    Player p = player(h);
+                    p.setMainArm(arm);
+                    p.setPos(at(h, 8, 2, 8));
+                    double yaw = Math.toRadians(angle);
+                    Cow target = mob(h, EntityType.COW, 8 - Math.sin(yaw) * range, 8 + Math.cos(yaw) * range);
+                    hit(fireAt(h, p, target));
+                    near(h, target.getHealth(), 4, "Aimed shot must hit: arm=" + arm + " yaw=" + angle + " range=" + range);
+                }
+            }
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "door_arena")
+    public static void visibleAirWaveEdgeDamagesTarget(GameTestHelper h) {
+        Player p = player(h);
+        // The outer ring has radius .20: a .17-block gap visibly intersects the cow.
+        Cow target = mob(h, EntityType.COW, 8.62, 8);
+        hit(shot(h, p, cannon()));
+        near(h, target.getHealth(), 4, "A target intersecting the visible air wave must receive the direct hit");
+        h.succeed();
+    }
+
+    @GameTest(template = "door_arena")
+    public static void targetOutsideVisibleAirWaveIsNotHit(GameTestHelper h) {
+        Player p = player(h);
+        // A .23-block gap clears the outer ring and must not become an assisted hit.
+        Cow target = mob(h, EntityType.COW, 8.68, 8);
+        hit(shot(h, p, cannon()));
+        near(h, target.getHealth(), 10, "A target outside the visible air wave must remain unharmed");
+        h.succeed();
+    }
+
     @GameTest(template = "door_arena")
     public static void vanillaIronSwordAndPrimaryDamage(GameTestHelper h) {
         Player p = player(h); p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
@@ -78,16 +169,52 @@ public final class AirCannonGameTests {
     @GameTest(template = "door_arena")
     public static void aoeUsesOneBlockAndNeverDoubleHitsPrimary(GameTestHelper h) {
         Player p = player(h); Cow main = mob(h, EntityType.COW, 8, 8);
-        Cow left = mob(h, EntityType.COW, 7.2, 8), right = mob(h, EntityType.COW, 8.8, 8);
-        Cow outside = mob(h, EntityType.COW, 9.2, 8), behind = mob(h, EntityType.COW, 8, 10);
+        Cow left = mob(h, EntityType.COW, 6.6, 8), right = mob(h, EntityType.COW, 9.4, 8);
+        Cow outside = mob(h, EntityType.COW, 9.5, 8), behind = mob(h, EntityType.COW, 8, 10);
         hit(shot(h, p, cannon()));
         near(h, main.getHealth(), 4, "Primary excludes itself from AoE");
         near(h, left.getHealth(), 5.5, "Left secondary keeps fractional damage");
         near(h, right.getHealth(), 5.5, "Right secondary keeps fractional damage");
-        near(h, outside.getHealth(), 10, "Beyond one block is excluded");
+        near(h, outside.getHealth(), 10, "A body beyond the one-block blast sphere is excluded");
         near(h, behind.getHealth(), 10, "Projectile does not pierce");
         h.assertTrue(left.getDeltaMovement().x < 0 && right.getDeltaMovement().x > 0, "Secondary targets move radially outward");
         near(h, main.getDeltaMovement().z, AIR_CANNON_BASE_KNOCKBACK, "Primary uses flight direction and one knockback only");
+        h.succeed();
+    }
+
+    @GameTest(template = "door_arena")
+    public static void aoeSphereExcludesDistantDiagonalBodies(GameTestHelper h) {
+        Player p = player(h); mob(h, EntityType.COW, 8, 8);
+        Cow touching = mob(h, EntityType.COW, 9.1, 9.1);
+        Cow outside = mob(h, EntityType.COW, 9.3, 9.3);
+        hit(shot(h, p, cannon()));
+        near(h, touching.getHealth(), 5.5, "A diagonal body intersecting the sphere receives secondary damage");
+        near(h, outside.getHealth(), 10, "A broad-phase corner outside the sphere is excluded");
+        h.succeed();
+    }
+
+    @GameTest(template = "door_arena")
+    public static void aoeReachesBodiesAboveTheBlast(GameTestHelper h) {
+        Player p = player(h); mob(h, EntityType.COW, 8, 8);
+        Cow above = mob(h, EntityType.COW, 8.8, 8);
+        above.setPos(at(h, 8.8, 3.2, 8));
+        Cow outside = mob(h, EntityType.COW, 8.8, 8);
+        outside.setPos(at(h, 8.8, 3.8, 8));
+        hit(shot(h, p, cannon()));
+        near(h, above.getHealth(), 5.5, "An elevated body inside the sphere receives secondary damage");
+        near(h, outside.getHealth(), 10, "An elevated body outside the sphere is excluded");
+        h.succeed();
+    }
+
+    @GameTest(template = "door_arena")
+    public static void expandedAoeStillRespectsSolidObstructions(GameTestHelper h) {
+        Player p = player(h);
+        var main = mob(h, EntityType.CHICKEN, 8, 8.5);
+        Cow sheltered = mob(h, EntityType.COW, 9.2, 8.5);
+        h.getLevel().setBlockAndUpdate(h.absolutePos(new BlockPos(8, 2, 8)), Blocks.IRON_BARS.defaultBlockState());
+        hit(shot(h, p, cannon()));
+        near(h, main.getHealth(), 0, "The primary target is directly hit beside the bars");
+        near(h, sheltered.getHealth(), 10, "A nearby body behind a solid collision shape is protected");
         h.succeed();
     }
 
@@ -241,12 +368,13 @@ public final class AirCannonGameTests {
     public static void anvilAllowsUsefulEnchantmentsAndRejectsSweeping(GameTestHelper h) {
         Player p = player(h);
         for (Enchantment enchant : List.of(Enchantments.SHARPNESS, Enchantments.SMITE, Enchantments.BANE_OF_ARTHROPODS,
-                Enchantments.KNOCKBACK, Enchantments.FIRE_ASPECT, Enchantments.MOB_LOOTING, Enchantments.VANISHING_CURSE)) {
+                Enchantments.KNOCKBACK, Enchantments.FIRE_ASPECT, Enchantments.MOB_LOOTING, Enchantments.VANISHING_CURSE,
+                Enchantments.UNBREAKING, Enchantments.MENDING)) {
             AnvilMenu anvil = new AnvilMenu(0, p.getInventory());
             anvil.getSlot(0).set(cannon()); anvil.getSlot(1).set(EnchantedBookItem.createForEnchantment(new EnchantmentInstance(enchant, 1))); anvil.createResult();
             h.assertTrue(!anvil.getSlot(2).getItem().isEmpty(), "Anvil must accept " + enchant.getDescriptionId());
         }
-        for (Enchantment enchant : List.of(Enchantments.SWEEPING_EDGE, Enchantments.UNBREAKING, Enchantments.MENDING, Enchantments.POWER_ARROWS)) {
+        for (Enchantment enchant : List.of(Enchantments.SWEEPING_EDGE, Enchantments.POWER_ARROWS)) {
             AnvilMenu anvil = new AnvilMenu(0, p.getInventory());
             anvil.getSlot(0).set(cannon()); anvil.getSlot(1).set(EnchantedBookItem.createForEnchantment(new EnchantmentInstance(enchant, 1))); anvil.createResult();
             h.assertTrue(anvil.getSlot(2).getItem().isEmpty(), "Anvil must reject meaningless enchantment " + enchant.getDescriptionId());
@@ -269,9 +397,11 @@ public final class AirCannonGameTests {
         BagQuickSlots.use(p, 2); h.assertTrue(ItemStack.isSameItemSameTags(p.getMainHandItem(), weapon), "Shift+2 takes out the exact enchanted cannon");
         Vec3 velocity = new Vec3(.42, .32, -.17); p.setDeltaMovement(velocity);
         GadgetRegistry.AIR_CANNON.get().use(h.getLevel(), p, InteractionHand.MAIN_HAND);
+        ItemStack usedWeapon = p.getMainHandItem().copy();
+        h.assertTrue(usedWeapon.getDamageValue() == 1, "Firing consumes one durability point");
         h.assertTrue(p.getDeltaMovement().equals(velocity), "Firing cannot change take-copter velocity");
         BagQuickSlots.use(p, 2); h.assertTrue(p.getMainHandItem().isEmpty(), "Shift+2 immediately clears the hand used by rendering");
-        BagQuickSlots.use(p, 2); h.assertTrue(ItemStack.isSameItemSameTags(p.getMainHandItem(), weapon), "Round trip preserves NBT");
+        BagQuickSlots.use(p, 2); h.assertTrue(ItemStack.isSameItemSameTags(p.getMainHandItem(), usedWeapon), "Round trip preserves enchantments and actual wear");
         h.assertTrue(p.getCooldowns().isOnCooldown(GadgetRegistry.AIR_CANNON.get()), "Bag switching cannot reset cooldown"); h.succeed();
     }
 

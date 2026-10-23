@@ -72,6 +72,12 @@ public final class CompatTestContent {
     public static final RegistryObject<Item> CHEST = ITEMS.register("chest", () -> new Item(new Item.Properties().stacksTo(1)) {
         @Override public EquipmentSlot getEquipmentSlot(ItemStack stack) { return EquipmentSlot.CHEST; }
     });
+    public static final RegistryObject<Item> CAP_CHEST = ITEMS.register("cap_chest", () -> new Item(new Item.Properties().durability(300)) {
+        @Override public EquipmentSlot getEquipmentSlot(ItemStack stack) { return EquipmentSlot.CHEST; }
+        @Override public net.minecraftforge.common.capabilities.ICapabilityProvider initCapabilities(ItemStack stack, CompoundTag nbt) {
+            return CAP_ITEM.get().initCapabilities(stack, nbt);
+        }
+    });
     public static final RegistryObject<Item> CAP_ITEM = ITEMS.register("cap_item", () -> new Item(new Item.Properties().stacksTo(16)) {
         @Override public net.minecraftforge.common.capabilities.ICapabilityProvider initCapabilities(ItemStack stack, CompoundTag nbt) {
             return new ICapabilitySerializable<CompoundTag>() {

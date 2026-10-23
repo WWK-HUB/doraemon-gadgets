@@ -80,7 +80,7 @@ public final class EncyclopediaGameTests {
                 net.minecraft.server.packs.PackType.CLIENT_RESOURCES, java.util.List.of(pack))) {
             var book = dev.xiaoye.doraemon.encyclopedia.EncyclopediaContent.load(manager);
             int pages = book.entries().values().stream().mapToInt(e -> e.pages().size()).sum();
-            h.assertTrue(book.categories().size() == 7 && book.entries().size() == 19 && pages == 130,
+            h.assertTrue(book.categories().size() == 7 && book.entries().size() == 22 && pages == 145,
                     "Native loader lost existing categories, entries or pages");
             for (String locale : new String[]{"zh_cn", "en_us"}) {
                 JsonObject language = resource("assets/doraemon_gadgets/lang/" + locale + ".json");
@@ -133,7 +133,7 @@ public final class EncyclopediaGameTests {
             h.assertTrue(recipes == 1, "Each gadget chapter needs exactly one recipe reference: " + id);
             count++;
         }
-        h.assertTrue(count == 18 && categories.size() == 7, "All eighteen items in all seven categories must be documented");
+        h.assertTrue(count == 21 && categories.size() == 7, "All twenty-one items in all seven categories must be documented");
         resource(entries + "guide.json");
         h.succeed();
     }
@@ -193,6 +193,39 @@ public final class EncyclopediaGameTests {
         h.assertTrue(after.size() == drops.size(), "Full inventory must not cause repeated delivery");
         drops.forEach(ItemEntity::discard);
         player.getAdvancements().stopListening();
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void flatReaderKeepsLegacyResourcesAndDiscoversNewEntriesAutomatically(GameTestHelper h) throws Exception {
+        String rootPath = "assets/doraemon_gadgets/";
+        var root = net.minecraftforge.fml.ModList.get().getModFileById(DoraemonGadgets.MOD_ID).getFile()
+                .findResource("assets", DoraemonGadgets.MOD_ID).getParent().getParent();
+        var pack = new net.minecraftforge.resource.PathPackResources("reader-base", true, root);
+        var added = java.nio.file.Path.of("reader-extension");
+        var path = added.resolve(rootPath + dev.xiaoye.doraemon.encyclopedia.EncyclopediaContent.ROOT + "entries/future_test.json");
+        java.nio.file.Files.createDirectories(path.getParent());
+        var extension = resource(rootPath + dev.xiaoye.doraemon.encyclopedia.EncyclopediaContent.ROOT + "entries/future_technology_core.json");
+        extension.addProperty("reader_order", -1);
+        java.nio.file.Files.writeString(path, extension.toString(), StandardCharsets.UTF_8);
+        var extra = new net.minecraftforge.resource.PathPackResources("reader-extension", true, added);
+        try (var manager = new net.minecraft.server.packs.resources.MultiPackResourceManager(
+                net.minecraft.server.packs.PackType.CLIENT_RESOURCES, java.util.List.of(pack, extra))) {
+            var book = dev.xiaoye.doraemon.encyclopedia.EncyclopediaContent.load(manager);
+            h.assertTrue(book.categories().size() == 7 && book.entries().size() == 23 && book.index().size() == 22,
+                    "Flat reader must retain old resources while hiding only the legacy guide from its own index");
+            h.assertTrue(book.index().get(0).id().getPath().equals("future_test"), "New resource-pack entry did not appear in configured order");
+            for (String locale : new String[]{"zh_cn", "en_us"}) {
+                var language = resource(rootPath + "lang/" + locale + ".json");
+                for (var entry : book.index()) {
+                    h.assertTrue(!entry.readerText().isBlank() && language.has(entry.readerText()), "Missing natural-language narration for " + entry.id());
+                    String prose = language.get(entry.readerText()).getAsString();
+                    h.assertTrue(prose.contains("$(br2)") && !prose.matches("(?is).*(\\bNBT\\b|\\bAPI\\b|\\bTick\\b|同步规则|碰撞箱|伤害计算公式).*"),
+                            "Player narration contains technical documentation instead of paragraphs");
+                    h.assertTrue(entry.pages().stream().anyMatch(p -> p.has("recipe")), "Narration lost the real recipe reference");
+                }
+            }
+        }
         h.succeed();
     }
 

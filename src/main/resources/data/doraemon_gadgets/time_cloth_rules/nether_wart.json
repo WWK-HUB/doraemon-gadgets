@@ -1,0 +1,11 @@
+{
+  "block": "minecraft:nether_wart",
+  "property": "age",
+  "stages": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "cost": 1
+}

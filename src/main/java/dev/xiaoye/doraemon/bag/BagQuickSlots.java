@@ -26,23 +26,26 @@ public final class BagQuickSlots {
         }
         ItemStack held = player.getMainHandItem();
         // The held item wins: already holding the bound item means "put it back".
-        if (!held.isEmpty() && BagRules.matches(template, held)) {
-            returnToBag(player, handle, held);
+        if (!held.isEmpty() && (BagRules.matches(template, held)
+                || dev.xiaoye.doraemon.equipment.GadgetDurability.sameAfterUse(template, held))) {
+            returnToBag(player, handle, held, bindingIndex);
             return;
         }
         takeFromBag(player, handle, template, held);
     }
 
-    private static void returnToBag(Player player, BagHandle handle, ItemStack held) {
+    private static void returnToBag(Player player, BagHandle handle, ItemStack held, int bindingIndex) {
         if (!handle.canStore(held)) {
             BagService.tell(player, "no_space");
             return;
         }
         // All-or-nothing: a failed insert leaves the bag and the hand exactly as they were.
+        ItemStack updatedBinding = held.copyWithCount(1);
         if (!handle.store(held)) {
             BagService.tell(player, "no_space");
             return;
         }
+        handle.bindings().set(bindingIndex, updatedBinding);
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         settle(player, handle);
     }

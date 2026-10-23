@@ -1,0 +1,52 @@
+{
+  "name": "item.doraemon_gadgets.shock_gun",
+  "category": "doraemon_gadgets:support",
+  "icon": "doraemon_gadgets:shock_gun",
+  "sortnum": 4,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "encyclopedia.doraemon_gadgets.entry.shock_gun.intro",
+      "anchor": "overview",
+      "title": "item.doraemon_gadgets.shock_gun",
+      "item": "doraemon_gadgets:shock_gun"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "encyclopedia.doraemon_gadgets.title.toc",
+      "text": "encyclopedia.doraemon_gadgets.entry.shock_gun.toc",
+      "anchor": "contents"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "title": "encyclopedia.doraemon_gadgets.entry.shock_gun.use_title.1",
+      "text": "encyclopedia.doraemon_gadgets.entry.shock_gun.use.1",
+      "anchor": "use_1",
+      "item": "doraemon_gadgets:shock_gun"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "doraemon_gadgets:shock_gun",
+      "text": "encyclopedia.doraemon_gadgets.recipe.note",
+      "anchor": "crafting"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "encyclopedia.doraemon_gadgets.title.tips",
+      "text": "encyclopedia.doraemon_gadgets.entry.shock_gun.tips",
+      "anchor": "tips"
+    },
+    {
+      "type": "patchouli:relations",
+      "title": "encyclopedia.doraemon_gadgets.title.related",
+      "entries": [
+        "doraemon_gadgets:stone_hat",
+        "doraemon_gadgets:air_cannon"
+      ],
+      "anchor": "related"
+    }
+  ],
+  "reader_text": "encyclopedia.doraemon_gadgets.reader.shock_gun",
+  "reader_order": 18
+}

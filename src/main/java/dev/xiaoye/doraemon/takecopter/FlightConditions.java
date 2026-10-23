@@ -7,7 +7,7 @@ public final class FlightConditions {
         return TakeCopterData.isEquipped(player) && player.isAlive() && !player.isSpectator()
                 && !player.getAbilities().flying && !player.isPassenger() && !player.isSleeping()
                 && !player.isInWaterOrBubble() && !player.isInLava() && !player.isFallFlying()
-                && !player.onClimbable();
+                && !player.onClimbable() && !dev.xiaoye.doraemon.shockgun.ShockState.isShocked(player);
     }
     private FlightConditions() {}
 }

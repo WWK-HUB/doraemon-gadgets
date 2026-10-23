@@ -59,6 +59,7 @@ public final class StoneHatEvents {
     @SubscribeEvent public static void playerTick(TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END || event.player.level().isClientSide) return;
         Player player = event.player;
+        StoneHatState.updateArmor(player);
         boolean expired = StoneHatState.tick(player);
         if (expired && StoneHatState.isActive(player)) {
             player.displayClientMessage(Component.translatable("message.doraemon_gadgets.stone_hat.hidden"), true);
@@ -93,6 +94,7 @@ public final class StoneHatEvents {
     }
     private static void clear(Player player) {
         StoneHatState.clear(player);
+        StoneHatState.updateArmor(player);
         HIDDEN_LAST_TICK.remove(player.getUUID());
         PARTICLE_TICKS.remove(player.getUUID());
     }

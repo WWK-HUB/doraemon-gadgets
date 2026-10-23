@@ -69,7 +69,10 @@ public final class MomotaroRidingGameTests {
                 mob.aiStep();
                 Vec3 expected = new Vec3(-Math.sin(Math.toRadians(yaw)), 0, Math.cos(Math.toRadians(yaw)));
                 if (mob.position().subtract(before).dot(expected) < 0.005D) {
-                    failures.add(BuiltInRegistries.ENTITY_TYPE.getKey(type) + " yaw=" + yaw);
+                    failures.add(BuiltInRegistries.ENTITY_TYPE.getKey(type) + " yaw=" + yaw
+                            + " moved=" + mob.position().subtract(before) + " motion=" + mob.getDeltaMovement()
+                            + " rider=" + (MomotaroMount.serverRider(mob)==rider) + " alive=" + rider.isAlive()
+                            + " target=" + mob.getTarget() + " input=" + mob.xxa + "," + mob.zza);
                     break;
                 }
             }
@@ -79,6 +82,24 @@ public final class MomotaroRidingGameTests {
         }
         h.assertTrue(checked >= 60, "The matrix must cover the full vanilla Mob registry");
         h.assertTrue(failures.isEmpty(), "Mounts that ignored rider direction (" + checked + " checked): " + failures);
+        h.succeed();
+    }
+
+    @GameTest(batch = "momotaro", template = "door_arena")
+    public static void endermanRidingStartsAcrossAiRandomSeeds(GameTestHelper h) {
+        Player rider=h.makeMockPlayer();
+        for(int seed=0;seed<32;seed++) {
+            Mob mob=mount(h,EntityType.ENDERMAN,rider);mob.getRandom().setSeed(seed);mob.setNoGravity(true);
+            rider.zza=1;rider.setYRot(0);mob.setDeltaMovement(Vec3.ZERO);
+            Vec3 before=mob.position();mob.aiStep();
+            h.assertTrue(mob.getZ()-before.z>.005,"Enderman first riding step seed="+seed+" movement="+mob.position().subtract(before)
+                    +" motion="+mob.getDeltaMovement()+" rider="+(MomotaroMount.serverRider(mob)==rider)+" input="+mob.zza);
+            rider.stopRiding();
+            var unmounted=new net.minecraftforge.event.entity.EntityTeleportEvent.EnderEntity(mob,mob.getX()+4,mob.getY(),mob.getZ());
+            MomotaroEvents.riddenEndermanTeleport(unmounted);
+            h.assertTrue(!unmounted.isCanceled(),"Dismounting must restore the enderman's native teleport behavior");
+            mob.discard();
+        }
         h.succeed();
     }
 

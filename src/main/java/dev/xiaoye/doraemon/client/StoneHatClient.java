@@ -16,6 +16,11 @@ public final class StoneHatClient {
         if (StoneHatState.isInstalled(event.getItemStack()))
             event.getToolTip().add(Component.translatable("tooltip.doraemon_gadgets.stone_hat_installed"));
         var stack = event.getItemStack();
+        for (var type : HeadAttachments.Type.values()) {
+            var attachment = HeadAttachments.get(stack, type);
+            if (!attachment.isEmpty()) event.getToolTip().add(Component.translatable("tooltip.doraemon_gadgets.attachment_durability",
+                    attachment.getHoverName(), attachment.getMaxDamage() - attachment.getDamageValue(), attachment.getMaxDamage()));
+        }
         if (HeadAttachments.isHeadEquipment(stack)) {
             event.getToolTip().add(Component.translatable(HeadAttachments.canModify(stack)
                     ? "tooltip.doraemon_gadgets.head_attachments"

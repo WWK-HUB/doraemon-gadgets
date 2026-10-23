@@ -31,7 +31,7 @@ public final class AnywhereDoorBlockEntity extends BlockEntity {
         if (binding != null) stack.getOrCreateTag().putUUID(BINDING, binding);
         return stack;
     }
-    public void clearPair() { pairId = null; peerPos = null; peerDimension = ""; setChanged(); }
+    public void clearPair() { pairId = null; peerPos = null; peerDimension = ""; setChanged(); DoorPairService.setOpen(this,false); }
     @Override protected void saveAdditional(CompoundTag tag) {
         super.saveAdditional(tag);
         tag.putUUID("DoorId", doorId);

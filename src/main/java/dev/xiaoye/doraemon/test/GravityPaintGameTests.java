@@ -290,7 +290,9 @@ public final class GravityPaintGameTests {
             helper.assertTrue(item.isAlive(), "the dropped item should still exist");
             Direction gravity = GravityManager.gravityOf(item);
             helper.assertTrue(gravity == Direction.WEST,
-                    "the painted wall should become the item's floor, but gravity was " + gravity);
+                    "the painted wall should become the item's floor, but gravity was " + gravity
+                            + " position=" + item.position() + " ticks=" + item.tickCount
+                            + " paint=" + GravityPaintRules.maskAt(level, wall) + " wall=" + level.getBlockState(wall));
             helper.assertTrue(Math.abs(item.getY() - y) < 0.35D,
                     "the item must not fall towards the world floor, y moved from " + y + " to " + item.getY());
             helper.assertTrue(item.getX() - wall.getX() - 1.0D < 0.2D,

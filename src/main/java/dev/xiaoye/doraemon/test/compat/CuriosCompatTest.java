@@ -143,5 +143,22 @@ public final class CuriosCompatTest {
                 "Equipment state leaked into another multiplayer player");
         FlightController.logout(new PlayerEvent.PlayerLoggedOutEvent(p));StoneHatState.clear(p);
     }
+    public static void verifyDurability(GameTestHelper h) {
+        var p=CompatGameTests.player(h);p.getAbilities().instabuild=false;
+        var head=CuriosApi.getCuriosInventory(p).orElseThrow(IllegalStateException::new).getCurios().get("head").getStacks();
+        ItemStack hat=new ItemStack(GadgetRegistry.STONE_HAT.get());hat.setDamageValue(163);
+        h.assertTrue(head.insertItem(0,hat,false).isEmpty(),"Stone Hat accessory rejected");
+        for(int i=0;i<30;i++)StoneHatState.updateArmor(p);
+        h.assertTrue(p.getArmorValue()==2,"Accessory Stone Hat must supply two armor points without stacking");
+        StoneHatState.damageArmor(p,8);
+        h.assertTrue(head.getStackInSlot(0).isEmpty()&&!StoneHatState.isActive(p)&&p.getArmorValue()==0,
+                "Broken accessory Stone Hat or armor bonus remained active");
+        ItemStack copter=new ItemStack(GadgetRegistry.TAKE_COPTER.get());copter.setDamageValue(1199);
+        h.assertTrue(head.insertItem(0,copter,false).isEmpty(),"Copter accessory rejected");
+        for(int i=0;i<20;i++)dev.xiaoye.doraemon.equipment.GadgetDurability.flightTick(p);
+        h.assertTrue(head.getStackInSlot(0).isEmpty()&&!TakeCopterData.isEquipped(p),"Broken accessory copter remained equipped");
+        h.assertTrue(p.getItemBySlot(EquipmentSlot.HEAD).isEmpty(),"Accessory wear modified native equipment");
+        StoneHatState.clear(p);
+    }
     private CuriosCompatTest() {}
 }

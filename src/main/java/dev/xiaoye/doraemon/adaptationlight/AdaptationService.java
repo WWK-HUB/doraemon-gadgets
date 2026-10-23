@@ -53,6 +53,8 @@ public final class AdaptationService {
         AdaptationNetwork.scan(user, target);
         playSounds(level, user, target);
         message(user, target);
+        dev.xiaoye.doraemon.equipment.GadgetDurability.use(user.getMainHandItem(), user, 1,
+                p -> p.broadcastBreakEvent(net.minecraft.world.InteractionHand.MAIN_HAND));
     }
 
     private static void message(Player user, LivingEntity target) {

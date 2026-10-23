@@ -57,7 +57,7 @@ public final class BagInteractions {
                 BagService.tell(player, "already_installed");
             } else {
                 stand.setItemSlot(EquipmentSlot.CHEST, chest);
-                player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                player.setItemInHand(InteractionHand.MAIN_HAND, held);
                 BagService.tell(player, "installed");
             }
         } else {

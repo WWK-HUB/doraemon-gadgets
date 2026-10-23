@@ -79,7 +79,7 @@ public final class DoorConfigService {
                 else if (w == null) message = "路径点已不存在，请重新选择。";
                 else if (p.server.getLevel(net.minecraft.resources.ResourceKey.create(
                         net.minecraft.core.registries.Registries.DIMENSION, w.dimension())) == null) message = "目标维度未加载或对应模组已移除。";
-                else { door.binding = w.id(); door.setChanged(); tell(p, "已绑定：" + w.name()); close(p); return; }
+                else { door.binding = w.id(); door.setChanged(); tell(p, "已绑定：" + w.name()); close(p); DoorTravelService.prepare(p,door); return; }
             }
             default -> { }
         }

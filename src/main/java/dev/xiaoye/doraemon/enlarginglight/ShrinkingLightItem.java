@@ -13,7 +13,7 @@ import java.util.List;
 
 /** One click reduces the original-size multiplier by one stored step, down to 1/8x. */
 public final class ShrinkingLightItem extends Item {
-    public ShrinkingLightItem() { super(new Item.Properties().stacksTo(1)); }
+    public ShrinkingLightItem() { super(new Item.Properties().durability(dev.xiaoye.doraemon.equipment.GadgetDurability.LIGHT_DURABILITY)); }
 
     @Override public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);

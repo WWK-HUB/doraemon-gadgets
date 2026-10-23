@@ -15,6 +15,7 @@ public final class OptionalCompatGameTests {
     @GameTest(template="empty") public static void curiosHeadSlot(GameTestHelper h) { check(h,"curios","CuriosCompatTest"); }
     @GameTest(template="empty", batch="equipment") public static void curiosBagSlots(GameTestHelper h) { check(h,"curios","CuriosCompatTest","verifyBags"); }
     @GameTest(template="empty", batch="equipment") public static void curiosEquipmentLifecycle(GameTestHelper h) { check(h,"curios","CuriosCompatTest","verifyLifecycle"); }
+    @GameTest(template="empty", batch="equipment") public static void curiosGadgetDurability(GameTestHelper h) { check(h,"curios","CuriosCompatTest","verifyDurability"); }
     private static void check(GameTestHelper h,String mod,String name) {
         check(h,mod,name,"verify");
     }
