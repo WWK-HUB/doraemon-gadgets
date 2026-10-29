@@ -1,0 +1,8 @@
+{
+  "allow": [
+    "minecraft:cake"
+  ],
+  "deny": [],
+  "allow_tags": [],
+  "deny_tags": []
+}

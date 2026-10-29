@@ -1,0 +1,30 @@
+{
+  "name": "item.doraemon_gadgets.gourmet_tablecloth",
+  "category": "doraemon_gadgets:support",
+  "icon": "doraemon_gadgets:gourmet_tablecloth",
+  "sortnum": 7,
+  "read_by_default": true,
+  "reader_order": 21,
+  "reader_text": "encyclopedia.doraemon_gadgets.reader.gourmet_tablecloth",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "doraemon_gadgets:gourmet_tablecloth",
+      "title": "item.doraemon_gadgets.gourmet_tablecloth",
+      "text": "encyclopedia.doraemon_gadgets.reader.gourmet_tablecloth",
+      "anchor": "overview"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "encyclopedia.doraemon_gadgets.title.toc",
+      "text": "encyclopedia.doraemon_gadgets.entry.gourmet_tablecloth.toc",
+      "anchor": "contents"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "doraemon_gadgets:gourmet_tablecloth",
+      "text": "encyclopedia.doraemon_gadgets.recipe.note",
+      "anchor": "crafting"
+    }
+  ]
+}

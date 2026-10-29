@@ -1,0 +1,23 @@
+{
+  "type": "doraemon_gadgets:mini_dora_maintenance",
+  "category": "misc",
+  "group": "mini_dora_maintenance",
+  "ingredients": [
+    {
+      "item": "doraemon_gadgets:mini_dora"
+    },
+    {
+      "item": "minecraft:brown_dye"
+    }
+  ],
+  "result": {
+    "item": "doraemon_gadgets:mini_dora",
+    "count": 1,
+    "nbt": {
+      "doraemon_gadgets:mini_dora": {
+        "Color": 12,
+        "Energy": 1000
+      }
+    }
+  }
+}

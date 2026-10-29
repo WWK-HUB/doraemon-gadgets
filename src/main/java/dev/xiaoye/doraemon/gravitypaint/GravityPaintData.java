@@ -109,6 +109,8 @@ public final class GravityPaintData extends SavedData {
 
     public boolean isEmpty() { return chunks.isEmpty(); }
 
+    public boolean hasPaintInChunk(long chunkKey) { return chunks.containsKey(chunkKey); }
+
     /** Rotate at most the caller's budget, without copying the world's paint map. */
     public BlockPos nextInspection() {
         if (inspections.isEmpty()) return null;

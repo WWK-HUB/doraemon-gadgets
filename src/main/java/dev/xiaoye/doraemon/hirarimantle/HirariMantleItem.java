@@ -27,7 +27,7 @@ public final class HirariMantleItem extends Item {
             @Override public boolean applyForgeHandTransform(com.mojang.blaze3d.vertex.PoseStack pose,
                     net.minecraft.client.player.LocalPlayer player, net.minecraft.world.entity.HumanoidArm arm,
                     ItemStack stack, float partialTick, float equipProgress, float swingProgress) {
-                return dev.xiaoye.doraemon.client.hirarimantle.MantleItemRenderer.handTransform(pose, arm, stack, partialTick, equipProgress);
+                return dev.xiaoye.doraemon.client.hirarimantle.MantleItemRenderer.handTransform(pose, player, arm, stack, partialTick, equipProgress);
             }
             @Override public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer() {
                 return dev.xiaoye.doraemon.client.hirarimantle.MantleItemRenderer.instance();
@@ -40,6 +40,7 @@ public final class HirariMantleItem extends Item {
         if (!player.isAlive() || player.isSpectator() || ShockState.isShocked(player)
                 || stack.getDamageValue() >= stack.getMaxDamage() || player.getCooldowns().isOnCooldown(this))
             return InteractionResultHolder.fail(stack);
+        if (level.isClientSide) dev.xiaoye.doraemon.client.hirarimantle.MantleClient.predict(player,hand);
         if (!level.isClientSide && !MantleDefense.start(player, hand)) return InteractionResultHolder.fail(stack);
         return InteractionResultHolder.consume(stack);
     }

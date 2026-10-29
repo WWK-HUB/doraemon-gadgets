@@ -27,7 +27,8 @@ public abstract class LightTextureAdaptationMixin {
     @Redirect(method = "updateLightTexture", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/player/LocalPlayer;hasEffect(Lnet/minecraft/world/effect/MobEffect;)Z", ordinal = 0))
     private boolean doraemon$adaptedUsesNightVisionBranch(LocalPlayer player, MobEffect effect) {
-        return player.hasEffect(effect) || EnvironmentalAdaptation.isAdapted(player);
+        return player.hasEffect(effect) || EnvironmentalAdaptation.isAdapted(player)
+                || dev.xiaoye.doraemon.client.minidora.MiniDoraClient.hasLamp(player);
     }
 
     /** 真正喝了夜视药水时照旧按原版淡入淡出，只有仅靠适应灯时才给满亮度。 */

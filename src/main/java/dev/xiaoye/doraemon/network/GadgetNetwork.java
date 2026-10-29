@@ -16,7 +16,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 import java.util.function.Supplier;
 
 public final class GadgetNetwork {
-    private static final String VERSION = "27";
+    private static final String VERSION = "30";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             ResourceLocation.fromNamespaceAndPath(DoraemonGadgets.MOD_ID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
     public static void register() {
@@ -28,6 +28,8 @@ public final class GadgetNetwork {
         PortalNetwork.register(CHANNEL);
         TimeClothNetwork.register(CHANNEL);
         MantleNetwork.register(CHANNEL);
+        GourmetNetwork.register(CHANNEL);
+        MiniDoraNetwork.register(CHANNEL);
         CHANNEL.messageBuilder(TunnelTravel.class, 4, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(TunnelTravel::encode).decoder(TunnelTravel::decode).consumerMainThread(TunnelTravel::handle).add();
         DoorNetwork.register(CHANNEL);

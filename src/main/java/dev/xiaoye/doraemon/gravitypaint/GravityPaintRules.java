@@ -5,6 +5,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -27,6 +28,20 @@ public final class GravityPaintRules {
     /** 该方块是否还有油漆，并且仍然满足刷漆条件。 */
     public static boolean isPainted(Level level, BlockPos pos, Direction face) {
         return (maskAt(level, pos) & GravityPaintData.bit(face)) != 0;
+    }
+
+    /** Live conservative check: a populated chunk still requires the normal per-block validation. */
+    public static boolean hasPaintInArea(Level level, int minX, int minZ, int maxX, int maxZ) {
+        GravityPaintData data = level instanceof ServerLevel server ? GravityPaintData.get(server) : null;
+        var dimension = level.dimension().location();
+        for (int x = minX >> 4; x <= (maxX >> 4); x++) {
+            for (int z = minZ >> 4; z <= (maxZ >> 4); z++) {
+                long chunk = ChunkPos.asLong(x, z);
+                if (data != null ? data.hasPaintInChunk(chunk) : GravityPaintCache.hasPaintInChunk(dimension, chunk))
+                    return true;
+            }
+        }
+        return false;
     }
 
     /** 六面掩码；方块被破坏或被换成非完整方块后自动返回 0，避免留下幽灵油漆。 */

@@ -32,7 +32,13 @@
     "MantleTridentMixin",
     "MantleInventoryPacketMixin",
     "MantleArrowFlightMixin",
-    "MantleThrownFlightMixin"
+    "MantleThrownFlightMixin",
+    "MiniDoraPlayerStorageAccessor",
+    "MiniDoraCraftingContainerAccessor",
+    "MiniDoraCraftingClickMixin",
+    "MiniDoraCraftingCloseMixin",
+    "MiniDoraCraftingResultMixin",
+    "MiniDoraCraftingPlayerSaveMixin"
   ],
   "client": [
     "LightTextureAdaptationMixin",
@@ -42,7 +48,8 @@
     "StoneHatHeadItemMixin",
     "StoneHatArmorLayerMixin",
     "EquipmentItemIconsMixin",
-    "GravityItemRendererMixin"
+    "GravityItemRendererMixin",
+    "MantlePlayerPoseMixin"
   ],
   "injectors": {
     "defaultRequire": 1

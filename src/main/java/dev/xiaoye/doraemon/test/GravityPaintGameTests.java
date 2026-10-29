@@ -980,5 +980,99 @@ public final class GravityPaintGameTests {
         player.discard();
     }
 
+    @GameTest(template = "empty")
+    public static void freshPaintAndErasureApplyWithinTheSameTick(GameTestHelper helper) {
+        BlockPos wall = helper.absolutePos(new BlockPos(3, 3, 3));
+        helper.getLevel().setBlockAndUpdate(wall, Blocks.STONE.defaultBlockState());
+        GravityPaintData data = GravityPaintData.get(helper.getLevel());
+        data.clearBlock(wall);
+        ItemEntity item = new ItemEntity(helper.getLevel(), wall.getX() + 1.126D, wall.getY() + .2D,
+                wall.getZ() + .5D, new ItemStack(Items.DIAMOND));
+        GravityState state = new GravityState();
+        GravityManager.update(item, state);
+        helper.assertTrue(!state.locked(), "ordinary items remain ordinary before painting");
+        data.setFace(wall, Direction.EAST, true);
+        GravityManager.update(item, state);
+        helper.assertTrue(state.locked() && state.gravity() == Direction.WEST, "fresh paint attaches immediately");
+        data.clearBlock(wall);
+        GravityManager.update(item, state);
+        helper.assertTrue(!state.locked() && state.gravity() == Direction.DOWN, "erasing the last face releases immediately");
+        data.setFace(wall, Direction.EAST, true);
+        GravityManager.update(item, state);
+        helper.assertTrue(state.locked(), "painting again in the same tick cannot use a stale negative result");
+        data.clearBlock(wall);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void itemFindsPaintAcrossChunkBoundary(GameTestHelper helper) {
+        BlockPos base = helper.absolutePos(new BlockPos(3, 3, 3));
+        for (int x : new int[]{(base.getX() >> 4) * 16 + 15, -17}) {
+            BlockPos wall = new BlockPos(x, helper.getLevel().getMaxBuildHeight() - 32, base.getZ());
+            helper.getLevel().setBlockAndUpdate(wall, Blocks.STONE.defaultBlockState());
+            GravityPaintData data = GravityPaintData.get(helper.getLevel());
+            data.setFace(wall, Direction.EAST, true);
+            ItemEntity item = new ItemEntity(helper.getLevel(), wall.getX() + 1.126D, wall.getY() + .2D,
+                    wall.getZ() + .5D, new ItemStack(Items.DIAMOND));
+            GravityState state = new GravityState();
+            GravityManager.update(item, state);
+            helper.assertTrue(state.locked() && state.surface().pos().equals(wall),
+                    "an item entirely in the next chunk must find paint at positive and negative boundaries");
+            data.clearBlock(wall);
+            helper.getLevel().setBlockAndUpdate(wall, Blocks.AIR.defaultBlockState());
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void wideItemSearchIncludesItsWholeBoundingBox(GameTestHelper helper) {
+        BlockPos wall = helper.absolutePos(new BlockPos(3, 3, 3)).atY(helper.getLevel().getMaxBuildHeight() - 16);
+        helper.getLevel().setBlockAndUpdate(wall, Blocks.STONE.defaultBlockState());
+        GravityPaintData data = GravityPaintData.get(helper.getLevel());
+        data.setFace(wall, Direction.EAST, true);
+        ItemEntity item = new ItemEntity(helper.getLevel(), wall.getX() + 25, wall.getY() + .2D,
+                wall.getZ() + .5D, new ItemStack(Items.DIAMOND));
+        item.setBoundingBox(new AABB(wall.getX() + 1.001D, wall.getY() + .2D, wall.getZ() + .375D,
+                wall.getX() + 49, wall.getY() + .45D, wall.getZ() + .625D));
+        GravityState state = new GravityState();
+        GravityManager.update(item, state);
+        helper.assertTrue(state.locked() && state.surface().pos().equals(wall),
+                "large entities must search every intersecting chunk, including far from their centre");
+        data.clearBlock(wall);
+        helper.getLevel().setBlockAndUpdate(wall, Blocks.AIR.defaultBlockState());
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void paintChunkHintsFollowClientUpdatesAndDimensionChanges(GameTestHelper helper) {
+        var dimension = net.minecraft.resources.ResourceLocation.parse("doraemon_gadgets:paint_test");
+        var other = net.minecraft.resources.ResourceLocation.parse("doraemon_gadgets:other_paint_test");
+        BlockPos pos = new BlockPos(-1, 80, -17);
+        long chunk = net.minecraft.world.level.ChunkPos.asLong(pos);
+        GravityPaintCache.clear();
+        try {
+            GravityPaintCache.setDimension(dimension);
+            helper.assertTrue(!GravityPaintCache.hasPaintInChunk(dimension, chunk), "empty negative chunk has no paint");
+            GravityPaintCache.setMask(dimension, pos, GravityPaintData.bit(Direction.EAST));
+            helper.assertTrue(GravityPaintCache.hasPaintInChunk(dimension, chunk), "single paint update is visible immediately");
+            GravityPaintCache.setMask(dimension, pos, 0);
+            helper.assertTrue(!GravityPaintCache.hasPaintInChunk(dimension, chunk), "erasing last paint clears the hint");
+            GravityPaintCache.putChunk(dimension, chunk, new long[]{pos.asLong(), GravityPaintData.bit(Direction.UP)});
+            helper.assertTrue(GravityPaintCache.hasPaintInChunk(dimension, chunk), "full chunk packet restores the hint");
+            GravityPaintCache.putChunk(dimension, chunk, new long[0]);
+            helper.assertTrue(!GravityPaintCache.hasPaintInChunk(dimension, chunk), "empty replacement clears the hint");
+            GravityPaintCache.setMask(dimension, pos, GravityPaintData.bit(Direction.UP));
+            GravityPaintCache.dropChunk(chunk);
+            helper.assertTrue(!GravityPaintCache.hasPaintInChunk(dimension, chunk), "unwatch clears the hint");
+            GravityPaintCache.setMask(dimension, pos, GravityPaintData.bit(Direction.UP));
+            GravityPaintCache.setDimension(other);
+            helper.assertTrue(!GravityPaintCache.hasPaintInChunk(dimension, chunk)
+                    && !GravityPaintCache.hasPaintInChunk(other, chunk), "dimension transfer cannot reuse old paint");
+        } finally {
+            GravityPaintCache.clear();
+        }
+        helper.succeed();
+    }
+
     private GravityPaintGameTests() {}
 }

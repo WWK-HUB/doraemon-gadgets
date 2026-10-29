@@ -1,0 +1,120 @@
+{
+  "name": "item.doraemon_gadgets.mini_dora",
+  "category": "doraemon_gadgets:creatures",
+  "icon": "doraemon_gadgets:mini_dora",
+  "sortnum": 8,
+  "read_by_default": true,
+  "reader_order": 22,
+  "reader_text": "encyclopedia.doraemon_gadgets.reader.mini_dora",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "doraemon_gadgets:mini_dora",
+      "title": "item.doraemon_gadgets.mini_dora",
+      "text": "encyclopedia.doraemon_gadgets.reader.mini_dora",
+      "anchor": "overview"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "encyclopedia.doraemon_gadgets.title.toc",
+      "text": "encyclopedia.doraemon_gadgets.entry.mini_dora.toc",
+      "anchor": "contents"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "doraemon_gadgets:mini_dora",
+      "text": "mini_dora.recipe_colors",
+      "anchor": "crafting"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "doraemon_gadgets:mini_dora_yellow",
+      "text": "mini_dora.recipe_colors",
+      "anchor": "crafting_yellow"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "doraemon_gadgets:mini_dora_green",
+      "text": "mini_dora.recipe_colors",
+      "anchor": "crafting_green"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "doraemon_gadgets:mini_dora_white",
+      "text": "mini_dora.recipe_colors",
+      "anchor": "crafting_white"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "doraemon_gadgets:mini_dora_orange",
+      "text": "mini_dora.recipe_colors",
+      "anchor": "crafting_orange"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "doraemon_gadgets:mini_dora_magenta",
+      "text": "mini_dora.recipe_colors",
+      "anchor": "crafting_magenta"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "doraemon_gadgets:mini_dora_light_blue",
+      "text": "mini_dora.recipe_colors",
+      "anchor": "crafting_light_blue"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "doraemon_gadgets:mini_dora_lime",
+      "text": "mini_dora.recipe_colors",
+      "anchor": "crafting_lime"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "doraemon_gadgets:mini_dora_pink",
+      "text": "mini_dora.recipe_colors",
+      "anchor": "crafting_pink"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "doraemon_gadgets:mini_dora_gray",
+      "text": "mini_dora.recipe_colors",
+      "anchor": "crafting_gray"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "doraemon_gadgets:mini_dora_light_gray",
+      "text": "mini_dora.recipe_colors",
+      "anchor": "crafting_light_gray"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "doraemon_gadgets:mini_dora_cyan",
+      "text": "mini_dora.recipe_colors",
+      "anchor": "crafting_cyan"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "doraemon_gadgets:mini_dora_purple",
+      "text": "mini_dora.recipe_colors",
+      "anchor": "crafting_purple"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "doraemon_gadgets:mini_dora_blue",
+      "text": "mini_dora.recipe_colors",
+      "anchor": "crafting_blue"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "doraemon_gadgets:mini_dora_brown",
+      "text": "mini_dora.recipe_colors",
+      "anchor": "crafting_brown"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "doraemon_gadgets:mini_dora_black",
+      "text": "mini_dora.recipe_colors",
+      "anchor": "crafting_black"
+    }
+  ]
+}

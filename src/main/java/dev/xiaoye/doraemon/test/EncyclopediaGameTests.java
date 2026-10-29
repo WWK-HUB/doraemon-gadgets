@@ -80,7 +80,7 @@ public final class EncyclopediaGameTests {
                 net.minecraft.server.packs.PackType.CLIENT_RESOURCES, java.util.List.of(pack))) {
             var book = dev.xiaoye.doraemon.encyclopedia.EncyclopediaContent.load(manager);
             int pages = book.entries().values().stream().mapToInt(e -> e.pages().size()).sum();
-            h.assertTrue(book.categories().size() == 7 && book.entries().size() == 22 && pages == 145,
+            h.assertTrue(book.categories().size() == 7 && book.entries().size() == 24 && pages == 166,
                     "Native loader lost existing categories, entries or pages");
             for (String locale : new String[]{"zh_cn", "en_us"}) {
                 JsonObject language = resource("assets/doraemon_gadgets/lang/" + locale + ".json");
@@ -122,7 +122,7 @@ public final class EncyclopediaGameTests {
                 }
                 if (!page.get("type").getAsString().equals("patchouli:crafting")) continue;
                 ResourceLocation recipeId = ResourceLocation.parse(page.get("recipe").getAsString());
-                h.assertTrue(recipeId.equals(id), "Chapter must reference the agreed recipe " + id);
+                h.assertTrue((recipeId.equals(id) || id.getPath().equals("mini_dora") && recipeId.getNamespace().equals(id.getNamespace()) && recipeId.getPath().startsWith("mini_dora_")), "Chapter must reference the agreed recipe " + id);
                 var recipe = h.getLevel().getRecipeManager().byKey(recipeId).orElseThrow();
                 ItemStack result = recipe.getResultItem(h.getLevel().registryAccess());
                 h.assertTrue(result.is(registered.getValue()), "Live recipe result differs from chapter " + id);
@@ -130,10 +130,10 @@ public final class EncyclopediaGameTests {
                 if (id.getPath().equals("gravity_paint")) h.assertTrue(result.getMaxDamage() == 384, "Paint must remain 384 durability");
                 recipes++;
             }
-            h.assertTrue(recipes == 1, "Each gadget chapter needs exactly one recipe reference: " + id);
+            h.assertTrue(recipes == (id.getPath().equals("mini_dora") ? 16 : 1), "Each gadget chapter needs its agreed recipe references: " + id);
             count++;
         }
-        h.assertTrue(count == 21 && categories.size() == 7, "All twenty-one items in all seven categories must be documented");
+        h.assertTrue(count == 23 && categories.size() == 7, "All twenty-three items in all seven categories must be documented");
         resource(entries + "guide.json");
         h.succeed();
     }
@@ -212,7 +212,7 @@ public final class EncyclopediaGameTests {
         try (var manager = new net.minecraft.server.packs.resources.MultiPackResourceManager(
                 net.minecraft.server.packs.PackType.CLIENT_RESOURCES, java.util.List.of(pack, extra))) {
             var book = dev.xiaoye.doraemon.encyclopedia.EncyclopediaContent.load(manager);
-            h.assertTrue(book.categories().size() == 7 && book.entries().size() == 23 && book.index().size() == 22,
+            h.assertTrue(book.categories().size() == 7 && book.entries().size() == 25 && book.index().size() == 24,
                     "Flat reader must retain old resources while hiding only the legacy guide from its own index");
             h.assertTrue(book.index().get(0).id().getPath().equals("future_test"), "New resource-pack entry did not appear in configured order");
             for (String locale : new String[]{"zh_cn", "en_us"}) {

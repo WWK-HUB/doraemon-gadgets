@@ -1,0 +1,11 @@
+{
+  "allow": [
+    "farmersdelight:beef_stew",
+    "farmersdelight:chicken_soup",
+    "farmersdelight:vegetable_soup",
+    "farmersdelight:cooked_rice"
+  ],
+  "trusted_consumption_classes": [
+    "vectorwing.farmersdelight.common.item.ConsumableItem"
+  ]
+}
