@@ -26,13 +26,13 @@ public final class MantleItemRenderer extends BlockEntityWithoutLevelRenderer {
     private static MantleItemRenderer instance;
     private MantleItemRenderer() { super(Minecraft.getInstance().getBlockEntityRenderDispatcher(), Minecraft.getInstance().getEntityModels()); }
     public static MantleItemRenderer instance() { if (instance == null) instance = new MantleItemRenderer(); return instance; }
-    public static boolean handTransform(PoseStack pose, net.minecraft.world.entity.HumanoidArm arm, ItemStack stack, float partialTick, float equip) {
-        float age = MantleClient.age(stack, partialTick);
+    public static boolean handTransform(PoseStack pose, net.minecraft.client.player.LocalPlayer player, net.minecraft.world.entity.HumanoidArm arm, ItemStack stack, float partialTick, float equip) {
+        float age = MantleClient.age(player,arm==player.getMainArm()?net.minecraft.world.InteractionHand.MAIN_HAND:net.minecraft.world.InteractionHand.OFF_HAND,partialTick);
         float phase = age < 0 || age >= 8 ? 0 : age / 8;
         float open = (float)Math.sin(Math.PI * phase);
         int side = arm == net.minecraft.world.entity.HumanoidArm.RIGHT ? 1 : -1;
-        pose.translate(side * (.48 - .18 * open), -.34 + .20 * open - .35 * equip, -.78);
-        pose.mulPose(Axis.YP.rotationDegrees(side * (-12 + 25 * open)));
+        pose.translate(side*(.52-.32*open),-.32+.18*open-.35*equip,-.94);
+        pose.mulPose(Axis.YP.rotationDegrees(side*(-14+62*open)));
         return true;
     }
     @SubscribeEvent public static void models(ModelEvent.RegisterAdditional event) { event.register(ICON); }
@@ -45,41 +45,52 @@ public final class MantleItemRenderer extends BlockEntityWithoutLevelRenderer {
             mc.getItemRenderer().render(stack, context, false, pose, buffers, light, overlay, model);
             pose.popPose(); return;
         }
-        float age = MantleClient.age(stack, mc.getFrameTime());
+        float age = MantleClient.age(stack,context,mc.getFrameTime());
         float phase = age < 0 || age >= 8 ? 0 : age / 8;
         float open = age < 0 || age >= 8 ? 0 : (float)Math.sin(Math.PI * phase);
         pose.pushPose();
-        pose.translate(.5, .82, .5);
-        boolean left = context == ItemDisplayContext.FIRST_PERSON_LEFT_HAND || context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND;
-        pose.mulPose(Axis.YP.rotationDegrees((left ? -1 : 1) * (-25 + 100 * phase) * open));
-        pose.mulPose(Axis.ZP.rotationDegrees(12 + 16 * open));
-        float width = .32F + .76F * open, height = .78F;
+        boolean third=context==ItemDisplayContext.THIRD_PERSON_LEFT_HAND||context==ItemDisplayContext.THIRD_PERSON_RIGHT_HAND;
+        boolean left=context==ItemDisplayContext.FIRST_PERSON_LEFT_HAND||context==ItemDisplayContext.THIRD_PERSON_LEFT_HAND;
+        pose.translate(.5,third?.5:.84,.5);
+        if(third){
+            if(age>=0&&age<8){
+                float sweep=phase*phase*(3-2*phase),side=left?-1:1;
+                var armInverse=new org.joml.Quaternionf().rotationZYX(side*(-.15F-.45F*open),side*(.8F-1.6F*sweep),-.65F-.65F*open).invert();
+                // Conjugate through vanilla's hand/model half-turn: the grip follows the hand, the fabric hangs down.
+                pose.mulPose(new org.joml.Quaternionf().rotationZ(-(float)Math.PI).mul(armInverse).rotateZ((float)Math.PI));
+            }
+            pose.mulPose(Axis.YP.rotationDegrees(180));
+        }
+        float anchor=third?0:.5F,direction=third?(left?1:-1):1;
+        pose.mulPose(Axis.YP.rotationDegrees((left ? -1 : 1) * (-48 + 110 * phase) * open));
+        pose.mulPose(Axis.ZP.rotationDegrees((left?-1:1)*(-7 + 27 * open)));
+        float width=.46F+.82F*open,height=.82F;
         for (int side = 0; side < 2; side++) {
             for (int x = 0; x < 8; x++) for (int y = 0; y < 6; y++) {
                 // A narrow turned-over edge keeps the blue lining visible from the red side too.
                 var consumer = buffers.getBuffer(RenderType.entityCutout(side == 0 && (x < 7 || y == 0) ? RED : BLUE));
                 float u = x / 8F, v = y / 6F, u1 = (x + 1) / 8F, v1 = (y + 1) / 6F;
-                if (side == 0) {
-                    vertex(consumer,pose,u,v,width,height,age,open,0,light,overlay);
-                    vertex(consumer,pose,u,v1,width,height,age,open,0,light,overlay);
-                    vertex(consumer,pose,u1,v1,width,height,age,open,0,light,overlay);
-                    vertex(consumer,pose,u1,v,width,height,age,open,0,light,overlay);
+                if ((side == 0)==(direction>0)) {
+                    vertex(consumer,pose,u,v,width,height,age,open,side==0?0:-.006F,anchor,direction,light,overlay);
+                    vertex(consumer,pose,u,v1,width,height,age,open,side==0?0:-.006F,anchor,direction,light,overlay);
+                    vertex(consumer,pose,u1,v1,width,height,age,open,side==0?0:-.006F,anchor,direction,light,overlay);
+                    vertex(consumer,pose,u1,v,width,height,age,open,side==0?0:-.006F,anchor,direction,light,overlay);
                 } else {
-                    vertex(consumer,pose,u1,v,width,height,age,open,.004F,light,overlay);
-                    vertex(consumer,pose,u1,v1,width,height,age,open,.004F,light,overlay);
-                    vertex(consumer,pose,u,v1,width,height,age,open,.004F,light,overlay);
-                    vertex(consumer,pose,u,v,width,height,age,open,.004F,light,overlay);
+                    vertex(consumer,pose,u1,v,width,height,age,open,side==0?0:-.006F,anchor,direction,light,overlay);
+                    vertex(consumer,pose,u1,v1,width,height,age,open,side==0?0:-.006F,anchor,direction,light,overlay);
+                    vertex(consumer,pose,u,v1,width,height,age,open,side==0?0:-.006F,anchor,direction,light,overlay);
+                    vertex(consumer,pose,u,v,width,height,age,open,side==0?0:-.006F,anchor,direction,light,overlay);
                 }
             }
         }
         pose.popPose();
     }
     private static void vertex(VertexConsumer out, PoseStack pose, float u, float v, float width, float height,
-                               float age, float open, float side, int light, int overlay) {
-        float ripple = (float)Math.sin(u * Math.PI * 4 + v * 1.5 - Math.max(0, age) * .85) * (.045F + .055F * open) * v;
+                               float age, float open, float side,float anchor,float direction, int light, int overlay) {
+        float ripple=(float)Math.sin(u*Math.PI*6+v*1.7-Math.max(0,age)*.95)*(.035F+.065F*open)*(.25F+.75F*v);
         Matrix4f matrix = pose.last().pose();
-        out.vertex(matrix, (u - .5F) * width, -v * height + .08F * u * open, ripple + side)
+        out.vertex(matrix, (u-anchor)*width*direction, -v * height + .08F * u * open, ripple + side)
                 .color(255,255,255,255).uv(u, v).overlayCoords(overlay).uv2(light)
-                .normal(pose.last().normal(),0,0,side == 0 ? -1 : 1).endVertex();
+                .normal(pose.last().normal(),0,0,side == 0 ? 1 : -1).endVertex();
     }
 }

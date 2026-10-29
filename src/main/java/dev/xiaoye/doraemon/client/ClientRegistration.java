@@ -32,6 +32,8 @@ public final class ClientRegistration {
         event.register(BagModels.POUCH);
     }
     @SubscribeEvent public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(GadgetRegistry.MINI_DORA_ENTITY.get(), dev.xiaoye.doraemon.client.minidora.MiniDoraRenderer::new);
+        event.registerEntityRenderer(GadgetRegistry.GOURMET_TABLECLOTH_ENTITY.get(), dev.xiaoye.doraemon.client.gourmet.GourmetTableclothRenderer::new);
         event.registerEntityRenderer(GadgetRegistry.AIR_PROJECTILE.get(), dev.xiaoye.doraemon.client.aircannon.AirProjectileRenderer::new);
         event.registerEntityRenderer(GadgetRegistry.RING_ENDPOINT.get(), dev.xiaoye.doraemon.client.ring.RingRenderer::new);
         event.registerEntityRenderer(GadgetRegistry.ORCHESTRA_ENTITY.get(), OrchestraRenderer::new);
@@ -39,6 +41,7 @@ public final class ClientRegistration {
         event.registerBlockEntityRenderer(GadgetRegistry.TAKE_COPTER_ENTITY.get(), TakeCopterBlockRenderer::new);
     }
     @SubscribeEvent public static void layerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
+        event.registerLayerDefinition(dev.xiaoye.doraemon.client.minidora.MiniDoraModel.LAYER, dev.xiaoye.doraemon.client.minidora.MiniDoraModel::layer);
         event.registerLayerDefinition(OrchestraModel.LAYER, OrchestraModel::layer);
         event.registerLayerDefinition(StoneHatHeadLayer.WORN_LAYER, StoneHatHeadLayer::wornLayer);
         event.registerLayerDefinition(StoneHatHeadLayer.INSTALLED_LAYER, StoneHatHeadLayer::installedLayer);
@@ -61,6 +64,8 @@ public final class ClientRegistration {
         }
     }
     @SubscribeEvent public static void setup(FMLClientSetupEvent event) {
+        event.enqueueWork(() -> MenuScreens.register(GadgetRegistry.MINI_DORA_MENU.get(), dev.xiaoye.doraemon.client.minidora.MiniDoraScreen::new));
+        event.enqueueWork(() -> MenuScreens.register(GadgetRegistry.GOURMET_TABLECLOTH_MENU.get(), dev.xiaoye.doraemon.client.gourmet.GourmetTableclothScreen::new));
         event.enqueueWork(dev.xiaoye.doraemon.client.timecloth.TimeClothClient::setup);
         event.enqueueWork(() -> MenuScreens.register(GadgetRegistry.BAG_MENU.get(), BagScreen::new));
         event.enqueueWork(() -> MenuScreens.register(GadgetRegistry.RETRIEVAL_BAG_MENU.get(),

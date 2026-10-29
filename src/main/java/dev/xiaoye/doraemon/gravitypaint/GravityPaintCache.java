@@ -34,6 +34,10 @@ public final class GravityPaintCache {
 
     public static boolean matches(ResourceLocation key) { return key.equals(dimension); }
 
+    public static boolean hasPaintInChunk(ResourceLocation key, long chunkKey) {
+        return matches(key) && chunks.containsKey(chunkKey);
+    }
+
     private static boolean accepts(ResourceLocation key) {
         if (dimension == null) dimension = key;
         return dimension.equals(key);

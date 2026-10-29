@@ -23,8 +23,9 @@ def check():
                   for p in (folder / "categories").rglob("*.json")}
     entries = {"doraemon_gadgets:" + p.relative_to(folder / "entries").with_suffix("").as_posix(): read(p)
                for p in (folder / "entries").rglob("*.json")}
-    required = {p.stem for p in (DATA / "recipes").glob("*.json")
-                if read(p)["type"] == "minecraft:crafting_shaped"} - {BOOK}
+    shaped = {p.stem: read(p) for p in (DATA / "recipes").glob("*.json")
+              if read(p)["type"] == "minecraft:crafting_shaped"}
+    required = {r["result"]["item"].split(":")[1] for r in shaped.values()} - {BOOK}
     assert required, "No gadget recipes found"
     assert {"doraemon_gadgets:" + name for name in required} <= entries.keys()
     assert "doraemon_gadgets:guide" in entries
@@ -88,7 +89,8 @@ def check():
                 namespace, path = image.split(":", 1)
                 assert (RESOURCES / "assets" / namespace / path).is_file(), image
         if eid.removeprefix("doraemon_gadgets:") in required:
-            assert references == [eid], eid
+            expected = {"doraemon_gadgets:" + recipe for recipe, value in shaped.items() if value["result"]["item"] == item}
+            assert set(references) == expected and len(references) == len(expected), eid
             assert not entry.get("reader_hidden", False), eid
             narration = entry["reader_text"]
             text(narration)

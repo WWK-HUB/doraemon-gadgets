@@ -11,7 +11,7 @@ import net.minecraftforge.eventbus.api.Event;
  */
 @Cancelable
 public final class CompatAccessEvent extends Event {
-    public enum Action { STORAGE, RETRIEVE_ENTITY, TAME, TUNNEL, PAINT, TELEPORT, PORTAL_VIEW, TIME_CHANGE }
+    public enum Action { STORAGE, RETRIEVE_ENTITY, TAME, TUNNEL, PAINT, TELEPORT, PORTAL_VIEW, TIME_CHANGE, TABLECLOTH, MINI_DORA, MINI_DORA_PICKUP, MINI_DORA_DEFEND }
     private final ServerPlayer player;
     private final ServerLevel level;
     private final BlockPos pos;

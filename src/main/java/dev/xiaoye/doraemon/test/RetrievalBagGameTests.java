@@ -426,9 +426,12 @@ public final class RetrievalBagGameTests {
             // The late-readiness case exceeds both the old deadline and ticket expiry.
             helper.assertTrue(helper.getTick() >= readyAfterTick && destinationTicket.entitiesReady(),
                     "Waiting for destination entity chunk at tick " + helper.getTick());
+        }).thenExecute(() -> RetrievalEntities.retrieve(destination, bagId, binding)).thenWaitUntil(() -> {
+            destinationTicket.keepAlive();
+            // A successful native transfer can still be queued behind asynchronous entity-section loading.
+            helper.assertTrue(nether.getEntity(binding.entityId) instanceof Cow, "Waiting for transferred cow entity section");
         }).thenExecute(() -> {
             try {
-                RetrievalEntities.retrieve(destination, bagId, binding);
                 Cow moved = nether.getEntity(binding.entityId) instanceof Cow found ? found : null;
                 helper.assertTrue(moved != null && helper.getLevel().getEntity(entityId) == null,
                         "Cross-dimension recall did not replace the source exactly once: hint=" + hint[0]

@@ -381,6 +381,15 @@ public final class GravityManager {
     private static boolean switchTo(Entity entity, GravityState state, boolean cornerOnly) {
         Level level = entity.level();
         AABB box = entity.getBoundingBox();
+        int minX = Mth.floor(box.minX - SEARCH_RANGE);
+        int minY = Mth.floor(box.minY - SEARCH_RANGE);
+        int minZ = Mth.floor(box.minZ - SEARCH_RANGE);
+        int maxX = Mth.floor(box.maxX + SEARCH_RANGE);
+        int maxY = Mth.floor(box.maxY + SEARCH_RANGE);
+        int maxZ = Mth.floor(box.maxZ + SEARCH_RANGE);
+        // No negative-result cache: painting/erasing and chunk updates take effect in this very tick.
+        // Keep the release path in update() intact when the last supporting face disappears.
+        if (!GravityPaintRules.hasPaintInArea(level, minX, minZ, maxX, maxZ)) return false;
         Vec3 velocity = entity.getDeltaMovement();
         Vec3 currentDown = state.down();
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
@@ -390,12 +399,6 @@ public final class GravityManager {
         int bestZ = 0;
         double bestGap = Double.MAX_VALUE;
         double bestAlign = -2.0D;
-        int minX = Mth.floor(box.minX - SEARCH_RANGE);
-        int minY = Mth.floor(box.minY - SEARCH_RANGE);
-        int minZ = Mth.floor(box.minZ - SEARCH_RANGE);
-        int maxX = Mth.floor(box.maxX + SEARCH_RANGE);
-        int maxY = Mth.floor(box.maxY + SEARCH_RANGE);
-        int maxZ = Mth.floor(box.maxZ + SEARCH_RANGE);
         for (int x = minX; x <= maxX; x++) {
             for (int y = minY; y <= maxY; y++) {
                 for (int z = minZ; z <= maxZ; z++) {

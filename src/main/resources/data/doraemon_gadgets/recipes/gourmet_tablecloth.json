@@ -1,0 +1,39 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "RAB",
+    "GCG",
+    "KWP"
+  ],
+  "key": {
+    "R": {
+      "item": "minecraft:red_carpet"
+    },
+    "A": {
+      "item": "minecraft:golden_apple"
+    },
+    "B": {
+      "item": "minecraft:blue_carpet"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "C": {
+      "item": "doraemon_gadgets:future_technology_core"
+    },
+    "K": {
+      "item": "minecraft:cake"
+    },
+    "W": {
+      "item": "minecraft:bowl"
+    },
+    "P": {
+      "item": "minecraft:pumpkin_pie"
+    }
+  },
+  "result": {
+    "item": "doraemon_gadgets:gourmet_tablecloth",
+    "count": 1
+  }
+}

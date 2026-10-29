@@ -1,0 +1,43 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "doraemon_gadgets:mini_dora",
+  "pattern": [
+    "WDW",
+    "GCG",
+    "RBE"
+  ],
+  "key": {
+    "W": {
+      "item": "minecraft:purple_wool"
+    },
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "C": {
+      "item": "doraemon_gadgets:future_technology_core"
+    },
+    "R": {
+      "item": "minecraft:redstone_block"
+    },
+    "B": {
+      "item": "minecraft:chest"
+    },
+    "E": {
+      "item": "minecraft:ender_pearl"
+    }
+  },
+  "result": {
+    "item": "doraemon_gadgets:mini_dora",
+    "count": 1,
+    "nbt": {
+      "doraemon_gadgets:mini_dora": {
+        "Color": 10,
+        "Energy": 1000
+      }
+    }
+  }
+}
